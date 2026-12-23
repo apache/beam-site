@@ -1,0 +1,647 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apache_beam.ml.rag.enrichment.qdrant_search &mdash; Apache Beam 2.79.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../../_static/documentation_options.js?v=409b9679"></script>
+      <script src="../../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../../index.html" class="icon icon-home">
+            Apache Beam
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.cli.html">apache_beam.cli package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.coders.html">apache_beam.coders package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.dataframe.html">apache_beam.dataframe package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.io.html">apache_beam.io package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.metrics.html">apache_beam.metrics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.ml.html">apache_beam.ml package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.options.html">apache_beam.options package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.portability.html">apache_beam.portability package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.runners.html">apache_beam.runners package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.testing.html">apache_beam.testing package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.transforms.html">apache_beam.transforms package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.typehints.html">apache_beam.typehints package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.utils.html">apache_beam.utils package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.yaml.html">apache_beam.yaml package</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.error.html">apache_beam.error module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.pipeline.html">apache_beam.pipeline module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../../apache_beam.pvalue.html">apache_beam.pvalue module</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../../index.html">Apache Beam</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">apache_beam.ml.rag.enrichment.qdrant_search</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apache_beam.ml.rag.enrichment.qdrant_search</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1"># Licensed to the Apache Software Foundation (ASF) under one or more</span>
+<span class="c1"># contributor license agreements.  See the NOTICE file distributed with</span>
+<span class="c1"># this work for additional information regarding copyright ownership.</span>
+<span class="c1"># The ASF licenses this file to You under the Apache License, Version 2.0</span>
+<span class="c1"># (the "License"); you may not use this file except in compliance with</span>
+<span class="c1"># the License.  You may obtain a copy of the License at</span>
+<span class="c1">#</span>
+<span class="c1">#    http://www.apache.org/licenses/LICENSE-2.0</span>
+<span class="c1">#</span>
+<span class="c1"># Unless required by applicable law or agreed to in writing, software</span>
+<span class="c1"># distributed under the License is distributed on an "AS IS" BASIS,</span>
+<span class="c1"># WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span class="c1"># See the License for the specific language governing permissions and</span>
+<span class="c1"># limitations under the License.</span>
+<span class="c1">#</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">grpc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pydantic</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">QdrantClient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client.common.client_exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResourceExhaustedResponse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client.http.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResponseHandlingException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">qdrant_client.http.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnexpectedResponse</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.requestresponse</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserCodeQuotaException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.requestresponse</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserCodeTimeoutException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.ml.rag.ingestion.qdrant</span><span class="w"> </span><span class="kn">import</span> <span class="n">QdrantConnectionParameters</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.ml.rag.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Content</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.ml.rag.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmbeddableItem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.ml.rag.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Embedding</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.transforms.enrichment</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnrichmentSourceHandler</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'QdrantConnectionParameters'</span><span class="p">,</span>
+    <span class="s1">'QdrantDenseSearchParameters'</span><span class="p">,</span>
+    <span class="s1">'QdrantSparseSearchParameters'</span><span class="p">,</span>
+    <span class="s1">'QdrantHybridSearchParameters'</span><span class="p">,</span>
+    <span class="s1">'QdrantSearchParameters'</span><span class="p">,</span>
+    <span class="s1">'QdrantSearchResult'</span><span class="p">,</span>
+    <span class="s1">'QdrantSearchEnrichmentHandler'</span><span class="p">,</span>
+<span class="p">]</span>
+
+
+<div class="viewcode-block" id="QdrantDenseSearchParameters">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantDenseSearchParameters">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QdrantDenseSearchParameters</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Parameters for dense vector similarity search.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    vector_name: Name of the dense vector in the Qdrant collection. Defaults to</span>
+<span class="sd">      "dense", matching the default `dense_embedding_key` of</span>
+<span class="sd">      :class:`~apache_beam.ml.rag.ingestion.qdrant.QdrantWriteConfig`.</span>
+<span class="sd">    limit: Maximum number of results to return per query. Must be positive.</span>
+<span class="sd">      Defaults to 3 search results.</span>
+<span class="sd">    filter: Optional payload filter applied to the search, e.g.</span>
+<span class="sd">      `models.Filter(must=[models.FieldCondition(key="source",</span>
+<span class="sd">      match=models.MatchValue(value="docs"))])`.</span>
+<span class="sd">    score_threshold: Optional minimal score; results scoring worse are dropped.</span>
+<span class="sd">    search_params: Optional `models.SearchParams` such as `hnsw_ef` or `exact`.</span>
+<span class="sd">    kwargs: Optional keyword arguments for additional `models.QueryRequest`</span>
+<span class="sd">      fields. Enables forward compatibility. Explicit non-None fields take</span>
+<span class="sd">      precedence over the corresponding entries in `kwargs`.</span>
+<span class="sd">  """</span>
+  <span class="n">vector_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dense"</span>
+  <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+  <span class="nb">filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">Filter</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">score_threshold</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">search_params</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">SearchParams</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">vector_name</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Vector name must be provided"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">limit</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search limit must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="QdrantSparseSearchParameters">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantSparseSearchParameters">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QdrantSparseSearchParameters</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Parameters for sparse vector (keyword) search.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    vector_name: Name of the sparse vector in the Qdrant collection. Defaults to</span>
+<span class="sd">      "sparse", matching the default `sparse_embedding_key` of</span>
+<span class="sd">      :class:`~apache_beam.ml.rag.ingestion.qdrant.QdrantWriteConfig`.</span>
+<span class="sd">    limit: Maximum number of results to return per query. Must be positive.</span>
+<span class="sd">      Defaults to 3 search results.</span>
+<span class="sd">    filter: Optional payload filter applied to the search.</span>
+<span class="sd">    score_threshold: Optional minimal score; results scoring worse are dropped.</span>
+<span class="sd">    search_params: Optional `models.SearchParams`.</span>
+<span class="sd">    kwargs: Optional keyword arguments for additional `models.QueryRequest`</span>
+<span class="sd">      fields. Enables forward compatibility. Explicit non-None fields take</span>
+<span class="sd">      precedence over the corresponding entries in `kwargs`.</span>
+<span class="sd">  """</span>
+  <span class="n">vector_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"sparse"</span>
+  <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+  <span class="nb">filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">Filter</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">score_threshold</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">search_params</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">SearchParams</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">vector_name</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Vector name must be provided"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">limit</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search limit must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="QdrantHybridSearchParameters">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantHybridSearchParameters">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QdrantHybridSearchParameters</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Parameters for hybrid (dense + sparse) search.</span>
+
+<span class="sd">  The dense and sparse searches run as prefetches and their results are fused</span>
+<span class="sd">  server side with the Qdrant Query API. Configure `search_params` on `dense`</span>
+<span class="sd">  and `sparse` to control their respective prefetches; fusion does not run a</span>
+<span class="sd">  vector search.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    dense: Parameters for the dense search component. Its `limit` is the</span>
+<span class="sd">      number of candidates prefetched before fusion.</span>
+<span class="sd">    sparse: Parameters for the sparse search component. Its `limit` is the</span>
+<span class="sd">      number of candidates prefetched before fusion.</span>
+<span class="sd">    fusion: Fusion method used to combine both result lists. Defaults to</span>
+<span class="sd">      reciprocal rank fusion (`models.Fusion.RRF`).</span>
+<span class="sd">    limit: Maximum number of fused results to return per query. Defaults to 3</span>
+<span class="sd">      search results.</span>
+<span class="sd">    filter: Optional common payload filter on the outer query. Qdrant also</span>
+<span class="sd">      applies it to the prefetches, together with their component filters.</span>
+<span class="sd">    score_threshold: Optional minimum fused score. Component thresholds apply</span>
+<span class="sd">      to the individual dense or sparse scores before fusion instead.</span>
+<span class="sd">    kwargs: Optional keyword arguments for additional `models.QueryRequest`</span>
+<span class="sd">      fields. Explicit non-None `filter` and `score_threshold` fields take</span>
+<span class="sd">      precedence over the corresponding entries in `kwargs`.</span>
+<span class="sd">  """</span>
+  <span class="n">dense</span><span class="p">:</span> <span class="n">QdrantDenseSearchParameters</span>
+  <span class="n">sparse</span><span class="p">:</span> <span class="n">QdrantSparseSearchParameters</span>
+  <span class="n">fusion</span><span class="p">:</span> <span class="n">models</span><span class="o">.</span><span class="n">Fusion</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">Fusion</span><span class="o">.</span><span class="n">RRF</span>
+  <span class="n">limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">3</span>
+  <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+  <span class="nb">filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">Filter</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">score_threshold</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">dense</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">sparse</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+          <span class="s2">"Dense and sparse search parameters must be provided for "</span>
+          <span class="s2">"hybrid search"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">fusion</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Fusion must be provided for hybrid search"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">limit</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search limit must be positive, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">limit</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+
+<span class="n">QdrantSearchStrategyType</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">QdrantDenseSearchParameters</span><span class="p">,</span>
+                                 <span class="n">QdrantSparseSearchParameters</span><span class="p">,</span>
+                                 <span class="n">QdrantHybridSearchParameters</span><span class="p">]</span>
+
+
+<div class="viewcode-block" id="QdrantSearchParameters">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantSearchParameters">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QdrantSearchParameters</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Parameters configuring Qdrant search operations.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    collection_name: Name of the collection to search in.</span>
+<span class="sd">    search_strategy: Dense, sparse or hybrid search parameters.</span>
+<span class="sd">    with_payload: Whether to return the payload of each point. Either a bool</span>
+<span class="sd">      or a list of payload keys to return. Defaults to True.</span>
+<span class="sd">    consistency: Optional read consistency for the search, e.g.</span>
+<span class="sd">      `models.ReadConsistencyType.MAJORITY`.</span>
+<span class="sd">    timeout: Optional search timeout in seconds. If not specified, the client's</span>
+<span class="sd">      default timeout is used.</span>
+
+<span class="sd">  The search strategy is validated at construction time by building a Qdrant</span>
+<span class="sd">  query request from it, so invalid fields or `kwargs` keys raise a</span>
+<span class="sd">  `ValueError` before the pipeline runs.</span>
+<span class="sd">  """</span>
+  <span class="n">collection_name</span><span class="p">:</span> <span class="nb">str</span>
+  <span class="n">search_strategy</span><span class="p">:</span> <span class="n">QdrantSearchStrategyType</span>
+  <span class="n">with_payload</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">True</span>
+  <span class="n">consistency</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">ReadConsistency</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">collection_name</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Collection name must be provided"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_strategy</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Search strategy must be provided"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">search_strategy</span><span class="p">,</span>
+                      <span class="p">(</span><span class="n">QdrantDenseSearchParameters</span><span class="p">,</span>
+                       <span class="n">QdrantSparseSearchParameters</span><span class="p">,</span>
+                       <span class="n">QdrantHybridSearchParameters</span><span class="p">)):</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+          <span class="s2">"Search strategy must be QdrantDenseSearchParameters, "</span>
+          <span class="s2">"QdrantSparseSearchParameters or QdrantHybridSearchParameters, got "</span>
+          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">search_strategy</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Build and discard a request with placeholder embeddings, so that the</span>
+    <span class="c1"># Qdrant models validate every field and `kwargs` key before the pipeline</span>
+    <span class="c1"># is submitted rather than on the workers.</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">_build_query_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_VALIDATION_ITEM</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">pydantic</span><span class="o">.</span><span class="n">ValidationError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid Qdrant search parameters: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
+
+
+
+<div class="viewcode-block" id="QdrantSearchResult">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantSearchResult">[docs]</a>
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QdrantSearchResult</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Search result from Qdrant per embeddable_item.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    id: List of point IDs returned from the search. Can be either string (UUID)</span>
+<span class="sd">      or integer IDs.</span>
+<span class="sd">    score: List of scores for each returned point. Higher is more similar for</span>
+<span class="sd">      cosine and dot product, lower is more similar for Euclidean and Manhattan</span>
+<span class="sd">      distances.</span>
+<span class="sd">    payload: List of payload dictionaries, one for each returned point. Empty</span>
+<span class="sd">      if the point has no payload or `with_payload` is False.</span>
+<span class="sd">  """</span>
+  <span class="nb">id</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+  <span class="n">score</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+  <span class="n">payload</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span></div>
+
+
+
+<span class="n">InputT</span><span class="p">,</span> <span class="n">OutputT</span> <span class="o">=</span> <span class="p">(</span><span class="n">Union</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">]],</span>
+                    <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]])</span>
+
+
+<div class="viewcode-block" id="QdrantSearchEnrichmentHandler">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantSearchEnrichmentHandler">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">QdrantSearchEnrichmentHandler</span><span class="p">(</span><span class="n">EnrichmentSourceHandler</span><span class="p">[</span><span class="n">InputT</span><span class="p">,</span> <span class="n">OutputT</span><span class="p">]):</span>
+<span class="w">  </span><span class="sd">"""Enrichment handler for Qdrant vector database searches.</span>
+
+<span class="sd">  This handler is designed to work with the</span>
+<span class="sd">  :class:`apache_beam.transforms.enrichment.EnrichmentSourceHandler` transform.</span>
+<span class="sd">  It enables enriching data through dense, sparse, or hybrid searches against</span>
+<span class="sd">  Qdrant collections, such as ones written by</span>
+<span class="sd">  :class:`~apache_beam.ml.rag.ingestion.qdrant.QdrantWriteConfig`.</span>
+
+<span class="sd">  The handler supports different search strategies:</span>
+<span class="sd">  * Dense search - For finding similar embeddings based on vector similarity</span>
+<span class="sd">  * Sparse search - For keyword-style retrieval with sparse embeddings</span>
+<span class="sd">  * Hybrid search - For fusing dense and sparse search results server side</span>
+
+<span class="sd">  By default, elements are batched adaptively into batches of 1 to 1000</span>
+<span class="sd">  elements by the :class:`apache_beam.transforms.util.BatchElements`</span>
+<span class="sd">  transform, and each batch is sent to Qdrant as a single batch query request.</span>
+<span class="sd">  Tune this with the `min_batch_size` and `max_batch_size` parameters; set</span>
+<span class="sd">  `max_batch_size=1` to query Qdrant once per element.</span>
+
+<span class="sd">  REST and gRPC quota and timeout errors are translated to Beam exceptions</span>
+<span class="sd">  so that `Enrichment` can retry them using its configured repeater. Other</span>
+<span class="sd">  client errors propagate unchanged.</span>
+<span class="sd">  """</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">connection_parameters</span><span class="p">:</span> <span class="n">QdrantConnectionParameters</span><span class="p">,</span>
+      <span class="n">search_parameters</span><span class="p">:</span> <span class="n">QdrantSearchParameters</span><span class="p">,</span>
+      <span class="o">*</span><span class="p">,</span>
+      <span class="n">min_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+      <span class="n">max_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Example Usage:</span>
+<span class="sd">      connection_parameters = QdrantConnectionParameters(</span>
+<span class="sd">        url="http://localhost:6333")</span>
+<span class="sd">      search_parameters = QdrantSearchParameters(</span>
+<span class="sd">        collection_name="my_collection",</span>
+<span class="sd">        search_strategy=QdrantDenseSearchParameters(limit=5))</span>
+<span class="sd">      qdrant_handler = QdrantSearchEnrichmentHandler(</span>
+<span class="sd">        connection_parameters,</span>
+<span class="sd">        search_parameters,</span>
+<span class="sd">        min_batch_size=10,</span>
+<span class="sd">        max_batch_size=100)</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">      connection_parameters (QdrantConnectionParameters): Configuration for</span>
+<span class="sd">        connecting to Qdrant, shared with</span>
+<span class="sd">        :class:`~apache_beam.ml.rag.ingestion.qdrant.QdrantWriteConfig`.</span>
+<span class="sd">      search_parameters (QdrantSearchParameters): Configuration for search</span>
+<span class="sd">        operations, including collection name and search strategy.</span>
+<span class="sd">      min_batch_size (int): Minimum number of elements to batch together when</span>
+<span class="sd">        querying Qdrant. Default is 1.</span>
+<span class="sd">      max_batch_size (int): Maximum number of elements to batch together.</span>
+<span class="sd">        Default is 1000. Higher values may improve throughput but increase</span>
+<span class="sd">        memory usage. Set to 1 to query Qdrant once per element.</span>
+<span class="sd">    """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_connection_parameters</span> <span class="o">=</span> <span class="n">connection_parameters</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_search_parameters</span> <span class="o">=</span> <span class="n">search_parameters</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_batching_kwargs</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s1">'min_batch_size'</span><span class="p">:</span> <span class="n">min_batch_size</span><span class="p">,</span> <span class="s1">'max_batch_size'</span><span class="p">:</span> <span class="n">max_batch_size</span>
+    <span class="p">}</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_client</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">join_fn</span> <span class="o">=</span> <span class="n">join_fn</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">use_custom_types</span> <span class="o">=</span> <span class="kc">True</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__enter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Enters the context manager and creates the Qdrant client.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">      Self, enabling use in 'with' statements.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_client</span><span class="p">:</span>
+      <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_connection_parameters</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_client</span> <span class="o">=</span> <span class="n">QdrantClient</span><span class="p">(</span>
+          <span class="n">location</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">location</span><span class="p">,</span>
+          <span class="n">url</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+          <span class="n">port</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">port</span><span class="p">,</span>
+          <span class="n">grpc_port</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">grpc_port</span><span class="p">,</span>
+          <span class="n">prefer_grpc</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">prefer_grpc</span><span class="p">,</span>
+          <span class="n">https</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">https</span><span class="p">,</span>
+          <span class="n">api_key</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">api_key</span><span class="p">,</span>
+          <span class="n">prefix</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">prefix</span><span class="p">,</span>
+          <span class="n">timeout</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
+          <span class="n">host</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">host</span><span class="p">,</span>
+          <span class="n">path</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">path</span><span class="p">,</span>
+          <span class="n">check_compatibility</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+          <span class="o">**</span><span class="n">params</span><span class="o">.</span><span class="n">kwargs</span><span class="p">,</span>
+      <span class="p">)</span>
+    <span class="k">return</span> <span class="bp">self</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">request</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">]],</span>
+      <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+      <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]]:</span>
+    <span class="n">reqs</span> <span class="o">=</span> <span class="n">request</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">request</span><span class="p">]</span>
+    <span class="c1"># Early return for empty requests to avoid unnecessary round trips.</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">reqs</span><span class="p">:</span>
+      <span class="k">return</span> <span class="p">[]</span>
+    <span class="n">requests</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">_build_query_request</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_search_parameters</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">reqs</span>
+    <span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">responses</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_client</span><span class="o">.</span><span class="n">query_batch_points</span><span class="p">(</span>
+          <span class="n">collection_name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">collection_name</span><span class="p">,</span>
+          <span class="n">requests</span><span class="o">=</span><span class="n">requests</span><span class="p">,</span>
+          <span class="n">consistency</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_search_parameters</span><span class="o">.</span><span class="n">consistency</span><span class="p">,</span>
+          <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_search_parameters</span><span class="o">.</span><span class="n">timeout</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">ResourceExhaustedResponse</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="n">UserCodeQuotaException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+    <span class="k">except</span> <span class="n">UnexpectedResponse</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">status_code</span> <span class="o">==</span> <span class="mi">429</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">UserCodeQuotaException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+      <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">status_code</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">408</span><span class="p">,</span> <span class="mi">504</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">UserCodeTimeoutException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+      <span class="k">raise</span>
+    <span class="k">except</span> <span class="n">ResponseHandlingException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+      <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">httpx</span><span class="o">.</span><span class="n">TimeoutException</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">UserCodeTimeoutException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+      <span class="k">raise</span>
+    <span class="k">except</span> <span class="n">grpc</span><span class="o">.</span><span class="n">RpcError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">code</span><span class="p">()</span> <span class="o">==</span> <span class="n">grpc</span><span class="o">.</span><span class="n">StatusCode</span><span class="o">.</span><span class="n">RESOURCE_EXHAUSTED</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">UserCodeQuotaException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+      <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">code</span><span class="p">()</span> <span class="o">==</span> <span class="n">grpc</span><span class="o">.</span><span class="n">StatusCode</span><span class="o">.</span><span class="n">DEADLINE_EXCEEDED</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">UserCodeTimeoutException</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+      <span class="k">raise</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_call_response</span><span class="p">(</span><span class="n">reqs</span><span class="p">,</span> <span class="n">responses</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_get_call_response</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">embeddable_items</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">EmbeddableItem</span><span class="p">],</span>
+      <span class="n">responses</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">models</span><span class="o">.</span><span class="n">QueryResponse</span><span class="p">]):</span>
+    <span class="n">response</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">embeddable_item</span><span class="p">,</span> <span class="n">query_response</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">embeddable_items</span><span class="p">,</span> <span class="n">responses</span><span class="p">):</span>
+      <span class="n">result</span> <span class="o">=</span> <span class="n">QdrantSearchResult</span><span class="p">()</span>
+      <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">query_response</span><span class="o">.</span><span class="n">points</span><span class="p">:</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">score</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">score</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">point</span><span class="o">.</span><span class="n">payload</span> <span class="ow">or</span> <span class="p">{})</span>
+      <span class="n">response</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">embeddable_item</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">response</span>
+
+  <span class="nd">@property</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">collection_name</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Getter method for collection_name property"""</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_search_parameters</span><span class="o">.</span><span class="n">collection_name</span>
+
+  <span class="nd">@property</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">search_strategy</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Getter method for search_strategy property"""</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_search_parameters</span><span class="o">.</span><span class="n">search_strategy</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__exit__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">exc_type</span><span class="p">,</span> <span class="n">exc_val</span><span class="p">,</span> <span class="n">exc_tb</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_client</span><span class="p">:</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_client</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+      <span class="k">finally</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_client</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="QdrantSearchEnrichmentHandler.batch_elements_kwargs">
+<a class="viewcode-back" href="../../../../../apache_beam.ml.rag.enrichment.qdrant_search.html#apache_beam.ml.rag.enrichment.qdrant_search.QdrantSearchEnrichmentHandler.batch_elements_kwargs">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">batch_elements_kwargs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Returns kwargs for beam.BatchElements."""</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_batching_kwargs</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_query_request</span><span class="p">(</span>
+    <span class="n">search_parameters</span><span class="p">:</span> <span class="n">QdrantSearchParameters</span><span class="p">,</span>
+    <span class="n">embeddable_item</span><span class="p">:</span> <span class="n">EmbeddableItem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">models</span><span class="o">.</span><span class="n">QueryRequest</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Builds the Qdrant query request for one item.</span>
+
+<span class="sd">  Used both by the handler at runtime and by `QdrantSearchParameters` to</span>
+<span class="sd">  validate its configuration at construction time.</span>
+<span class="sd">  """</span>
+  <span class="n">strategy</span> <span class="o">=</span> <span class="n">search_parameters</span><span class="o">.</span><span class="n">search_strategy</span>
+  <span class="n">with_payload</span> <span class="o">=</span> <span class="n">search_parameters</span><span class="o">.</span><span class="n">with_payload</span>
+  <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">strategy</span><span class="p">,</span> <span class="n">QdrantHybridSearchParameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">models</span><span class="o">.</span><span class="n">QueryRequest</span><span class="p">(</span>
+        <span class="o">**</span><span class="n">_merge_query_kwargs</span><span class="p">(</span>
+            <span class="n">strategy</span><span class="o">.</span><span class="n">kwargs</span><span class="p">,</span>
+            <span class="n">prefetch</span><span class="o">=</span><span class="p">[</span>
+                <span class="n">_build_prefetch</span><span class="p">(</span>
+                    <span class="n">strategy</span><span class="o">.</span><span class="n">dense</span><span class="p">,</span> <span class="n">_get_dense_query</span><span class="p">(</span><span class="n">embeddable_item</span><span class="p">)),</span>
+                <span class="n">_build_prefetch</span><span class="p">(</span>
+                    <span class="n">strategy</span><span class="o">.</span><span class="n">sparse</span><span class="p">,</span> <span class="n">_get_sparse_query</span><span class="p">(</span><span class="n">embeddable_item</span><span class="p">)),</span>
+            <span class="p">],</span>
+            <span class="n">query</span><span class="o">=</span><span class="n">models</span><span class="o">.</span><span class="n">FusionQuery</span><span class="p">(</span><span class="n">fusion</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">fusion</span><span class="p">),</span>
+            <span class="n">limit</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">limit</span><span class="p">,</span>
+            <span class="n">with_payload</span><span class="o">=</span><span class="n">with_payload</span><span class="p">,</span>
+            <span class="nb">filter</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">filter</span><span class="p">,</span>
+            <span class="n">score_threshold</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">score_threshold</span><span class="p">))</span>
+  <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">strategy</span><span class="p">,</span> <span class="n">QdrantDenseSearchParameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_build_single_query_request</span><span class="p">(</span>
+        <span class="n">strategy</span><span class="p">,</span> <span class="n">_get_dense_query</span><span class="p">(</span><span class="n">embeddable_item</span><span class="p">),</span> <span class="n">with_payload</span><span class="p">)</span>
+  <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">strategy</span><span class="p">,</span> <span class="n">QdrantSparseSearchParameters</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">_build_single_query_request</span><span class="p">(</span>
+        <span class="n">strategy</span><span class="p">,</span> <span class="n">_get_sparse_query</span><span class="p">(</span><span class="n">embeddable_item</span><span class="p">),</span> <span class="n">with_payload</span><span class="p">)</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Not supported search strategy yet: </span><span class="si">{</span><span class="n">strategy</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_single_query_request</span><span class="p">(</span>
+    <span class="n">strategy</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">QdrantDenseSearchParameters</span><span class="p">,</span> <span class="n">QdrantSparseSearchParameters</span><span class="p">],</span>
+    <span class="n">query</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">models</span><span class="o">.</span><span class="n">SparseVector</span><span class="p">],</span>
+    <span class="n">with_payload</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="n">models</span><span class="o">.</span><span class="n">QueryRequest</span><span class="p">:</span>
+  <span class="k">return</span> <span class="n">models</span><span class="o">.</span><span class="n">QueryRequest</span><span class="p">(</span>
+      <span class="o">**</span><span class="n">_merge_query_kwargs</span><span class="p">(</span>
+          <span class="n">strategy</span><span class="o">.</span><span class="n">kwargs</span><span class="p">,</span>
+          <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span>
+          <span class="n">using</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">vector_name</span><span class="p">,</span>
+          <span class="nb">filter</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">filter</span><span class="p">,</span>
+          <span class="n">score_threshold</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">score_threshold</span><span class="p">,</span>
+          <span class="n">params</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">search_params</span><span class="p">,</span>
+          <span class="n">limit</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">limit</span><span class="p">,</span>
+          <span class="n">with_payload</span><span class="o">=</span><span class="n">with_payload</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_prefetch</span><span class="p">(</span>
+    <span class="n">strategy</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">QdrantDenseSearchParameters</span><span class="p">,</span> <span class="n">QdrantSparseSearchParameters</span><span class="p">],</span>
+    <span class="n">query</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">models</span><span class="o">.</span><span class="n">SparseVector</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">models</span><span class="o">.</span><span class="n">Prefetch</span><span class="p">:</span>
+  <span class="k">return</span> <span class="n">models</span><span class="o">.</span><span class="n">Prefetch</span><span class="p">(</span>
+      <span class="o">**</span><span class="n">_merge_query_kwargs</span><span class="p">(</span>
+          <span class="n">strategy</span><span class="o">.</span><span class="n">kwargs</span><span class="p">,</span>
+          <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span>
+          <span class="n">using</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">vector_name</span><span class="p">,</span>
+          <span class="nb">filter</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">filter</span><span class="p">,</span>
+          <span class="n">score_threshold</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">score_threshold</span><span class="p">,</span>
+          <span class="n">params</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">search_params</span><span class="p">,</span>
+          <span class="n">limit</span><span class="o">=</span><span class="n">strategy</span><span class="o">.</span><span class="n">limit</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_dense_query</span><span class="p">(</span><span class="n">embeddable_item</span><span class="p">:</span> <span class="n">EmbeddableItem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">embeddable_item</span><span class="o">.</span><span class="n">dense_embedding</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Item </span><span class="si">{</span><span class="n">embeddable_item</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2"> missing dense embedding required for"</span>
+        <span class="s2">" dense search"</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">embeddable_item</span><span class="o">.</span><span class="n">dense_embedding</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_sparse_query</span><span class="p">(</span><span class="n">embeddable_item</span><span class="p">:</span> <span class="n">EmbeddableItem</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">models</span><span class="o">.</span><span class="n">SparseVector</span><span class="p">:</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">embeddable_item</span><span class="o">.</span><span class="n">sparse_embedding</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Item </span><span class="si">{</span><span class="n">embeddable_item</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2"> missing sparse embedding required for"</span>
+        <span class="s2">" sparse search"</span><span class="p">)</span>
+  <span class="n">indices</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">embeddable_item</span><span class="o">.</span><span class="n">sparse_embedding</span>
+  <span class="k">return</span> <span class="n">models</span><span class="o">.</span><span class="n">SparseVector</span><span class="p">(</span><span class="n">indices</span><span class="o">=</span><span class="n">indices</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">)</span>
+
+
+<span class="c1"># Placeholder item used to validate search parameters at construction time.</span>
+<span class="n">_VALIDATION_ITEM</span> <span class="o">=</span> <span class="n">EmbeddableItem</span><span class="p">(</span>
+    <span class="n">content</span><span class="o">=</span><span class="n">Content</span><span class="p">(),</span>
+    <span class="nb">id</span><span class="o">=</span><span class="s2">"validation"</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="n">Embedding</span><span class="p">(</span><span class="n">dense_embedding</span><span class="o">=</span><span class="p">[</span><span class="mf">0.0</span><span class="p">],</span> <span class="n">sparse_embedding</span><span class="o">=</span><span class="p">([</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">])))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_merge_query_kwargs</span><span class="p">(</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">**</span><span class="n">explicit</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Merges user `kwargs` with explicit query fields.</span>
+
+<span class="sd">  Explicit fields that are set (not None) take precedence over the same keys</span>
+<span class="sd">  in `kwargs`; unset explicit fields fall back to `kwargs`. This avoids a</span>
+<span class="sd">  "multiple values for keyword argument" TypeError at query time.</span>
+<span class="sd">  """</span>
+  <span class="n">merged</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">kwargs</span><span class="p">)</span>
+  <span class="n">merged</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">explicit</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">})</span>
+  <span class="k">return</span> <span class="n">merged</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">join_fn</span><span class="p">(</span><span class="n">left</span><span class="p">:</span> <span class="n">EmbeddableItem</span><span class="p">,</span> <span class="n">right</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">EmbeddableItem</span><span class="p">:</span>
+  <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">left</span><span class="o">.</span><span class="n">metadata</span><span class="p">,</span> <span class="s1">'enrichment_data'</span><span class="p">:</span> <span class="n">right</span><span class="p">})</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright %Y, Apache Beam.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

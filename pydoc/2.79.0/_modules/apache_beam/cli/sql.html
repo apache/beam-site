@@ -1,0 +1,980 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apache_beam.cli.sql &mdash; Apache Beam 2.79.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=409b9679"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Apache Beam
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.cli.html">apache_beam.cli package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.coders.html">apache_beam.coders package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.dataframe.html">apache_beam.dataframe package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.io.html">apache_beam.io package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.metrics.html">apache_beam.metrics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.ml.html">apache_beam.ml package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.options.html">apache_beam.options package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.portability.html">apache_beam.portability package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.runners.html">apache_beam.runners package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.testing.html">apache_beam.testing package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.transforms.html">apache_beam.transforms package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.typehints.html">apache_beam.typehints package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.utils.html">apache_beam.utils package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.yaml.html">apache_beam.yaml package</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.error.html">apache_beam.error module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.pipeline.html">apache_beam.pipeline module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.pvalue.html">apache_beam.pvalue module</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Apache Beam</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">apache_beam.cli.sql</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apache_beam.cli.sql</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1"># Licensed to the Apache Software Foundation (ASF) under one or more</span>
+<span class="c1"># contributor license agreements.  See the NOTICE file distributed with</span>
+<span class="c1"># this work for additional information regarding copyright ownership.</span>
+<span class="c1"># The ASF licenses this file to You under the Apache License, Version 2.0</span>
+<span class="c1"># (the "License"); you may not use this file except in compliance with</span>
+<span class="c1"># the License.  You may obtain a copy of the License at</span>
+<span class="c1">#</span>
+<span class="c1">#    http://www.apache.org/licenses/LICENSE-2.0</span>
+<span class="c1">#</span>
+<span class="c1"># Unless required by applicable law or agreed to in writing, software</span>
+<span class="c1"># distributed under the License is distributed on an "AS IS" BASIS,</span>
+<span class="c1"># WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span class="c1"># See the License for the specific language governing permissions and</span>
+<span class="c1"># limitations under the License.</span>
+<span class="c1">#</span>
+
+<span class="sd">"""Launches the Apache Beam SQL shell (`BeamSqlLine`) for `beam sql`.</span>
+
+<span class="sd">`scripts/beam-sql.sh` builds a self-contained shaded uber-JAR with Maven</span>
+<span class="sd">Wrapper, caches it in `~/.beam/cache/`, and starts `BeamSqlLine`. This module</span>
+<span class="sd">does the same in Python with identical cache paths and filenames, so cached</span>
+<span class="sd">JARs and `~/.beam/maven-wrapper/` are shared between `beam-sql.sh` and</span>
+<span class="sd">`beam sql`, while checking for a real Java 11+ runtime (catching macOS's</span>
+<span class="sd">`/usr/bin/java` stub and older JDKs) without needing `curl`, `sed`, or GNU</span>
+<span class="sd">`sort -V`.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">contextlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">errno</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">stat</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">textwrap</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xml.etree.ElementTree</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ET</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">xml.sax.saxutils</span><span class="w"> </span><span class="kn">import</span> <span class="n">escape</span> <span class="k">as</span> <span class="n">xml_escape</span>
+
+<span class="n">_EXIT_FAILED</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">_EXIT_USAGE</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">_EXIT_MISSING_DEPENDENCY</span> <span class="o">=</span> <span class="mi">4</span>
+
+
+<div class="viewcode-block" id="SqlError">
+<a class="viewcode-back" href="../../../apache_beam.cli.sql.html#apache_beam.cli.sql.SqlError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SqlError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""An error in `beam sql`, reported to the user with `exit_code`."""</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">exit_code</span><span class="p">):</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">exit_code</span> <span class="o">=</span> <span class="n">exit_code</span></div>
+
+
+
+<span class="n">_MAIN_CLASS</span> <span class="o">=</span> <span class="s1">'org.apache.beam.sdk.extensions.sql.jdbc.BeamSqlLine'</span>
+<span class="n">_WRAPPER_MAIN_CLASS</span> <span class="o">=</span> <span class="s1">'org.apache.maven.wrapper.MavenWrapperMain'</span>
+
+<span class="c1"># Supported runners and the extra Maven dependency each needs, matching</span>
+<span class="c1"># `scripts/beam-sql.sh`. DirectRunner is already a transitive dependency of</span>
+<span class="c1"># `beam-sdks-java-extensions-sql-jdbc`.</span>
+<span class="n">_RUNNER_ARTIFACTS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'direct'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="s1">'dataflow'</span><span class="p">:</span> <span class="s1">'beam-runners-google-cloud-dataflow-java'</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">_VALID_ARTIFACT_PART</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^[a-z0-9][a-z0-9._-]*$'</span><span class="p">)</span>
+<span class="n">_ANSI_SEQ_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s1">'\x1b\][^\x07\x1b]*(?:\x07|\x1b</span><span class="se">\\</span><span class="s1">)|\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b[@-_]'</span><span class="p">)</span>
+<span class="n">_CTRL_CHARS_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[\x00-\x1f\x7f-\x9f]'</span><span class="p">)</span>
+
+<span class="n">_SQL_LOCKS_GUARD</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+<span class="n">_SQL_INPROC_LOCKS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">_SQL_LOCK_DEPTH</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sanitize_log_token</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+  <span class="k">return</span> <span class="n">_CTRL_CHARS_RE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="n">_ANSI_SEQ_RE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">text</span><span class="p">)))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_valid_jar</span><span class="p">(</span><span class="n">jar_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+  <span class="k">return</span> <span class="p">(</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">jar_path</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">jar_path</span><span class="p">)</span> <span class="ow">and</span>
+      <span class="n">zipfile</span><span class="o">.</span><span class="n">is_zipfile</span><span class="p">(</span><span class="n">jar_path</span><span class="p">))</span>
+
+
+<span class="nd">@contextlib</span><span class="o">.</span><span class="n">contextmanager</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_file_lock</span><span class="p">(</span><span class="n">lock_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+  <span class="n">abs_key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">lock_path</span><span class="p">))</span>
+  <span class="n">lock_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">abs_key</span><span class="p">)</span> <span class="ow">or</span> <span class="s1">'.'</span>
+  <span class="k">with</span> <span class="n">_SQL_LOCKS_GUARD</span><span class="p">:</span>
+    <span class="n">inproc_lk</span> <span class="o">=</span> <span class="n">_SQL_INPROC_LOCKS</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">abs_key</span><span class="p">,</span> <span class="n">threading</span><span class="o">.</span><span class="n">RLock</span><span class="p">())</span>
+  <span class="k">with</span> <span class="n">inproc_lk</span><span class="p">:</span>
+    <span class="n">depth_key</span> <span class="o">=</span> <span class="p">(</span><span class="n">abs_key</span><span class="p">,</span> <span class="n">threading</span><span class="o">.</span><span class="n">get_ident</span><span class="p">())</span>
+    <span class="n">depth</span> <span class="o">=</span> <span class="n">_SQL_LOCK_DEPTH</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">depth_key</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="n">_SQL_LOCK_DEPTH</span><span class="p">[</span><span class="n">depth_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="k">yield</span>
+      <span class="k">finally</span><span class="p">:</span>
+        <span class="n">_SQL_LOCK_DEPTH</span><span class="p">[</span><span class="n">depth_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">depth</span>
+      <span class="k">return</span>
+
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lock_dir</span><span class="p">,</span> <span class="n">lock_path</span><span class="p">,</span> <span class="n">abs_key</span><span class="p">)):</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'refusing symlinked lock path </span><span class="si">{</span><span class="n">lock_path</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">lock_dir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">lock_dir</span><span class="p">,</span> <span class="n">lock_path</span><span class="p">,</span> <span class="n">abs_key</span><span class="p">)):</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'refusing symlinked lock path </span><span class="si">{</span><span class="n">lock_path</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+    <span class="n">open_flags</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">O_CREAT</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDWR</span> <span class="o">|</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">os</span><span class="p">,</span> <span class="s1">'O_NOFOLLOW'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">abs_key</span><span class="p">,</span> <span class="n">open_flags</span><span class="p">,</span> <span class="mo">0o600</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">exc</span><span class="o">.</span><span class="n">errno</span> <span class="o">==</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">errno</span><span class="p">,</span> <span class="s1">'ELOOP'</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'refusing symlinked lock path </span><span class="si">{</span><span class="n">lock_path</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span>
+            <span class="n">_EXIT_USAGE</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+      <span class="k">raise</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">stat</span><span class="o">.</span><span class="n">S_ISREG</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fstat</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">st_mode</span><span class="p">):</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'lock path </span><span class="si">{</span><span class="n">lock_path</span><span class="si">!r}</span><span class="s1"> must be a regular file'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+
+    <span class="k">try</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'nt'</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">msvcrt</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">lseek</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">SEEK_SET</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+          <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">fstat</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span><span class="o">.</span><span class="n">st_size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="sa">b</span><span class="s1">'</span><span class="se">\0</span><span class="s1">'</span><span class="p">)</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">lseek</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">SEEK_SET</span><span class="p">)</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+          <span class="k">try</span><span class="p">:</span>
+            <span class="n">msvcrt</span><span class="o">.</span><span class="n">locking</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">msvcrt</span><span class="o">.</span><span class="n">LK_LOCK</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">break</span>
+          <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>
+        <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_EX</span><span class="p">)</span>
+      <span class="n">_SQL_LOCK_DEPTH</span><span class="p">[</span><span class="n">depth_key</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+      <span class="k">yield</span>
+    <span class="k">finally</span><span class="p">:</span>
+      <span class="n">_SQL_LOCK_DEPTH</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">depth_key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+      <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'nt'</span><span class="p">:</span>
+          <span class="kn">import</span><span class="w"> </span><span class="nn">msvcrt</span>
+          <span class="n">os</span><span class="o">.</span><span class="n">lseek</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">SEEK_SET</span><span class="p">)</span>
+          <span class="n">msvcrt</span><span class="o">.</span><span class="n">locking</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">msvcrt</span><span class="o">.</span><span class="n">LK_UNLCK</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+          <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>
+          <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_UN</span><span class="p">)</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_installed_beam_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Reads the installed `apache-beam` version without importing the SDK."""</span>
+  <span class="n">version_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="s1">'version.py'</span>
+  <span class="k">if</span> <span class="n">version_file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+        <span class="sa">r</span><span class="s2">"__version__\s*=\s*['</span><span class="se">\"</span><span class="s2">]([^'</span><span class="se">\"</span><span class="s2">]+)['</span><span class="se">\"</span><span class="s2">]"</span><span class="p">,</span>
+        <span class="n">version_file</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+  <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.metadata</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">importlib</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">version</span><span class="p">(</span><span class="s1">'apache-beam'</span><span class="p">)</span>
+  <span class="k">except</span> <span class="n">importlib</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">PackageNotFoundError</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span> <span class="k">as</span> <span class="n">beam_version</span>
+    <span class="k">return</span> <span class="n">beam_version</span><span class="o">.</span><span class="n">__version__</span>
+
+
+<div class="viewcode-block" id="run">
+<a class="viewcode-back" href="../../../apache_beam.cli.sql.html#apache_beam.cli.sql.run">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
+    <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">runner</span><span class="o">=</span><span class="s1">'direct'</span><span class="p">,</span>
+    <span class="n">ios</span><span class="o">=</span><span class="p">(),</span>
+    <span class="n">list_versions</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">list_ios</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">list_runners</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">sqlline_args</span><span class="o">=</span><span class="p">(),</span>
+    <span class="n">beam_home</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Runs `beam sql` and returns the process exit code."""</span>
+  <span class="k">if</span> <span class="n">list_versions</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_list_versions</span><span class="p">()</span>
+  <span class="k">if</span> <span class="n">list_ios</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_list_ios</span><span class="p">()</span>
+
+  <span class="n">resolved_version</span> <span class="o">=</span> <span class="n">_resolve_version</span><span class="p">(</span><span class="n">version</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">list_runners</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">_list_runners</span><span class="p">(</span><span class="n">resolved_version</span><span class="p">)</span>
+
+  <span class="n">runner_key</span> <span class="o">=</span> <span class="n">_normalize_runner</span><span class="p">(</span><span class="n">runner</span><span class="p">)</span>
+  <span class="n">clean_ios</span> <span class="o">=</span> <span class="n">_normalize_ios</span><span class="p">(</span><span class="n">ios</span><span class="p">)</span>
+  <span class="n">java_bin</span><span class="p">,</span> <span class="n">java_home</span> <span class="o">=</span> <span class="n">_find_java</span><span class="p">()</span>
+
+  <span class="n">home</span> <span class="o">=</span> <span class="n">beam_home</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'BEAM_HOME'</span><span class="p">,</span> <span class="s1">'~/.beam'</span><span class="p">))</span>
+  <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">home</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'refusing symlinked BEAM_HOME directory </span><span class="si">{</span><span class="n">home</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+  <span class="n">cache_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">home</span><span class="p">,</span> <span class="s1">'cache'</span><span class="p">)</span>
+  <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">cache_dir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">jar_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+      <span class="n">cache_dir</span><span class="p">,</span>
+      <span class="sa">f</span><span class="s2">"beam-</span><span class="si">{</span><span class="n">resolved_version</span><span class="si">}</span><span class="s2">_runner-</span><span class="si">{</span><span class="n">runner_key</span><span class="si">}</span><span class="s2">_ios-</span><span class="si">{</span><span class="s1">'-'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">clean_ios</span><span class="p">)</span><span class="si">}</span><span class="s2">.jar"</span>
+  <span class="p">)</span>
+  <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">cache_dir</span><span class="p">)</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">jar_path</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'refusing symlinked Beam SQL cache path </span><span class="si">{</span><span class="n">jar_path</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+
+  <span class="k">with</span> <span class="n">_file_lock</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">jar_path</span><span class="si">}</span><span class="s1">.lock'</span><span class="p">):</span>
+    <span class="n">cached_ready</span> <span class="o">=</span> <span class="n">_is_valid_jar</span><span class="p">(</span><span class="n">jar_path</span><span class="p">)</span>
+
+  <span class="k">if</span> <span class="n">cached_ready</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Using cached Beam SQL JAR: </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">jar_path</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">wrapper_jar</span> <span class="o">=</span> <span class="n">_ensure_maven_wrapper</span><span class="p">(</span><span class="n">home</span><span class="p">)</span>
+    <span class="n">_build_shaded_jar</span><span class="p">(</span>
+        <span class="n">wrapper_jar</span><span class="p">,</span>
+        <span class="n">java_home</span><span class="o">=</span><span class="n">java_home</span><span class="p">,</span>
+        <span class="n">version</span><span class="o">=</span><span class="n">resolved_version</span><span class="p">,</span>
+        <span class="n">runner_key</span><span class="o">=</span><span class="n">runner_key</span><span class="p">,</span>
+        <span class="n">ios</span><span class="o">=</span><span class="n">clean_ios</span><span class="p">,</span>
+        <span class="n">jar_path</span><span class="o">=</span><span class="n">jar_path</span><span class="p">,</span>
+        <span class="n">debug</span><span class="o">=</span><span class="n">debug</span><span class="p">,</span>
+        <span class="n">java_bin</span><span class="o">=</span><span class="n">java_bin</span><span class="p">)</span>
+
+  <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="n">java_bin</span><span class="p">,</span> <span class="s1">'-cp'</span><span class="p">,</span> <span class="n">jar_path</span><span class="p">,</span> <span class="n">_MAIN_CLASS</span><span class="p">,</span> <span class="o">*</span><span class="n">sqlline_args</span><span class="p">]</span>
+  <span class="k">if</span> <span class="n">debug</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'+ '</span> <span class="o">+</span> <span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cmd</span><span class="p">),</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+  <span class="c1"># `sqlline` 1.4.0 runs `-e` statements during `initArgs` and then enters its</span>
+  <span class="c1"># interactive prompt unless `System.in` reaches EOF; close `stdin` when</span>
+  <span class="c1"># batch/help flags are passed so one-shot commands exit in a live terminal.</span>
+  <span class="n">popen_kwargs</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">a</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'-e'</span><span class="p">,</span> <span class="s1">'-f'</span><span class="p">,</span> <span class="s1">'-h'</span><span class="p">,</span> <span class="s1">'--help'</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'--run='</span><span class="p">)</span>
+         <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">sqlline_args</span><span class="p">):</span>
+    <span class="n">popen_kwargs</span><span class="p">[</span><span class="s1">'stdin'</span><span class="p">]</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span>
+  <span class="k">with</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="o">**</span><span class="n">popen_kwargs</span><span class="p">)</span> <span class="k">as</span> <span class="n">proc</span><span class="p">:</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="n">rc</span> <span class="o">=</span> <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
+        <span class="k">return</span> <span class="mi">128</span> <span class="o">-</span> <span class="n">rc</span> <span class="k">if</span> <span class="n">rc</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">rc</span>
+      <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+        <span class="k">pass</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_resolve_version</span><span class="p">(</span><span class="n">version</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Returns the Maven release version to use for Beam SQL artifacts."""</span>
+  <span class="k">if</span> <span class="n">version</span><span class="p">:</span>
+    <span class="k">if</span> <span class="s1">'..'</span> <span class="ow">in</span> <span class="n">version</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_VALID_ARTIFACT_PART</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">version</span><span class="o">.</span><span class="n">lower</span><span class="p">()):</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'invalid Beam version </span><span class="si">{</span><span class="n">version</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'-snapshot$'</span><span class="p">,</span> <span class="s1">'-SNAPSHOT'</span><span class="p">,</span> <span class="n">version</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+  <span class="n">installed</span> <span class="o">=</span> <span class="n">_installed_beam_version</span><span class="p">()</span>
+  <span class="k">if</span> <span class="p">(</span><span class="s1">'.dev'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">installed</span> <span class="ow">and</span>
+      <span class="ow">not</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s1">'rc\d+$'</span><span class="p">,</span> <span class="n">installed</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span> <span class="ow">and</span>
+      <span class="s1">'..'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">installed</span> <span class="ow">and</span> <span class="n">_VALID_ARTIFACT_PART</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">installed</span><span class="o">.</span><span class="n">lower</span><span class="p">())):</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'-snapshot$'</span><span class="p">,</span> <span class="s1">'-SNAPSHOT'</span><span class="p">,</span> <span class="n">installed</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+  <span class="c1"># A development checkout (`2.XX.0.dev`) has no published Maven JARs; fall</span>
+  <span class="c1"># back to the latest release on Maven Central, matching `beam-sql.sh`.</span>
+  <span class="n">versions</span> <span class="o">=</span> <span class="n">_fetch_maven_versions</span><span class="p">()</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">versions</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'installed Apache Beam version is </span><span class="si">{</span><span class="n">installed</span><span class="si">!r}</span><span class="s1"> (unreleased) and '</span>
+        <span class="s1">'Maven Central could not be reached; pass --version &lt;release&gt;'</span><span class="p">,</span>
+        <span class="n">_EXIT_FAILED</span><span class="p">)</span>
+  <span class="n">latest</span> <span class="o">=</span> <span class="n">versions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="nb">print</span><span class="p">(</span>
+      <span class="sa">f</span><span class="s1">'Installed Beam is </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">installed</span><span class="p">)</span><span class="si">}</span><span class="s1">; using latest '</span>
+      <span class="sa">f</span><span class="s1">'released Beam SQL </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">latest</span><span class="p">)</span><span class="si">}</span><span class="s1"> '</span>
+      <span class="s1">'(override with --version).'</span><span class="p">,</span>
+      <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">latest</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalize_runner</span><span class="p">(</span><span class="n">runner</span><span class="p">):</span>
+  <span class="n">name</span> <span class="o">=</span> <span class="p">(</span><span class="n">runner</span> <span class="ow">or</span> <span class="s1">'direct'</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+  <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'runner'</span><span class="p">)</span> <span class="ow">and</span> <span class="n">name</span> <span class="o">!=</span> <span class="s1">'runner'</span><span class="p">:</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="p">[:</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="s1">'runner'</span><span class="p">)]</span>
+  <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_RUNNER_ARTIFACTS</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"unsupported runner </span><span class="si">{</span><span class="n">runner</span><span class="si">!r}</span><span class="s2"> for beam sql; "</span>
+        <span class="sa">f</span><span class="s2">"supported runners: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_RUNNER_ARTIFACTS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">name</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalize_ios</span><span class="p">(</span><span class="n">ios</span><span class="p">):</span>
+  <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+  <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">ios</span><span class="p">:</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">raw</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span> <span class="ow">or</span> <span class="s1">'..'</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_VALID_ARTIFACT_PART</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'invalid --io connector </span><span class="si">{</span><span class="n">raw</span><span class="si">!r}</span><span class="s1">; run `beam sql --list-ios` to see '</span>
+          <span class="s1">'available connectors'</span><span class="p">,</span>
+          <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+    <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+  <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span>
+
+
+<span class="n">_JAVA_VERSION_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'version "(\d+)(?:\.(\d+))?'</span><span class="p">)</span>
+<span class="n">_JAVA_HOME_PROP_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'^\s*java\.home\s*=\s*(.+?)\s*$'</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">MULTILINE</span><span class="p">)</span>
+<span class="n">_MIN_JAVA_MAJOR</span> <span class="o">=</span> <span class="mi">11</span>
+<span class="n">_WARN_UNSUPPORTED_JAVA_MAJOR</span> <span class="o">=</span> <span class="mi">26</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_find_java</span><span class="p">():</span>
+<span class="w">  </span><span class="sd">"""Locates `java`, verifies Java 11+, and returns `(java_bin, java_home)`."""</span>
+  <span class="n">java_exe</span> <span class="o">=</span> <span class="s1">'java.exe'</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'nt'</span> <span class="k">else</span> <span class="s1">'java'</span>
+  <span class="n">env_home</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'JAVA_HOME'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+  <span class="k">if</span> <span class="n">env_home</span><span class="p">:</span>
+    <span class="n">java_bin</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">env_home</span><span class="p">,</span> <span class="s1">'bin'</span><span class="p">,</span> <span class="n">java_exe</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">java_bin</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'nt'</span><span class="p">:</span>
+      <span class="n">fallback</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">env_home</span><span class="p">,</span> <span class="s1">'bin'</span><span class="p">,</span> <span class="s1">'java'</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">fallback</span><span class="p">):</span>
+        <span class="n">java_bin</span> <span class="o">=</span> <span class="n">fallback</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">java_bin</span><span class="p">):</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'JAVA_HOME=</span><span class="si">{</span><span class="n">env_home</span><span class="si">!r}</span><span class="s1"> does not contain bin/</span><span class="si">{</span><span class="n">java_exe</span><span class="si">}</span><span class="s1">; '</span>
+          <span class="s1">'Beam SQL requires Java 11 or newer'</span><span class="p">,</span>
+          <span class="n">_EXIT_MISSING_DEPENDENCY</span><span class="p">)</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">java_bin</span> <span class="o">=</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="s1">'java'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">java_bin</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+          <span class="s2">"'java' command not found; Beam SQL requires Java 11 or newer. "</span>
+          <span class="s1">'Install OpenJDK 11+ or set JAVA_HOME.'</span><span class="p">,</span>
+          <span class="n">_EXIT_MISSING_DEPENDENCY</span><span class="p">)</span>
+
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">java_bin</span><span class="p">,</span> <span class="s1">'-XshowSettings:properties'</span><span class="p">,</span> <span class="s1">'-version'</span><span class="p">],</span>
+                          <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                          <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                          <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+  <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'could not execute </span><span class="si">{</span><span class="n">java_bin</span><span class="si">!r}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'  Beam SQL requires Java 11 or newer; install OpenJDK 11+ or set '</span>
+        <span class="s1">'JAVA_HOME'</span><span class="p">,</span>
+        <span class="n">_EXIT_MISSING_DEPENDENCY</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+  <span class="n">combined_output</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">proc</span><span class="o">.</span><span class="n">stdout</span><span class="si">}</span><span class="s1">'</span>
+  <span class="n">match</span> <span class="o">=</span> <span class="n">_JAVA_VERSION_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">combined_output</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">match</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="s1">'no working Java runtime found; Beam SQL requires Java 11 or newer. '</span>
+        <span class="s1">'Install OpenJDK 11+ or set JAVA_HOME.'</span><span class="p">,</span>
+        <span class="n">_EXIT_MISSING_DEPENDENCY</span><span class="p">)</span>
+
+  <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)),</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+  <span class="n">major</span> <span class="o">=</span> <span class="n">second</span> <span class="k">if</span> <span class="n">first</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">first</span>
+  <span class="k">if</span> <span class="n">major</span> <span class="o">&lt;</span> <span class="n">_MIN_JAVA_MAJOR</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Beam SQL requires Java </span><span class="si">{</span><span class="n">_MIN_JAVA_MAJOR</span><span class="si">}</span><span class="s1"> or newer '</span>
+        <span class="sa">f</span><span class="s1">'(found Java </span><span class="si">{</span><span class="n">major</span><span class="si">}</span><span class="s1"> at </span><span class="si">{</span><span class="n">java_bin</span><span class="si">}</span><span class="s1">). '</span>
+        <span class="s1">'Install OpenJDK 11+ or set JAVA_HOME.'</span><span class="p">,</span>
+        <span class="n">_EXIT_MISSING_DEPENDENCY</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">major</span> <span class="o">&gt;=</span> <span class="n">_WARN_UNSUPPORTED_JAVA_MAJOR</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'warning: Java </span><span class="si">{</span><span class="n">major</span><span class="si">}</span><span class="s1"> (</span><span class="si">{</span><span class="n">java_bin</span><span class="si">}</span><span class="s1">) may be newer than Beam SQL '</span>
+        <span class="s1">'supports; if queries fail with a ByteBuddy error, set JAVA_HOME to '</span>
+        <span class="s1">'Java 11, 17, or 21'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+
+  <span class="k">if</span> <span class="n">env_home</span><span class="p">:</span>
+    <span class="n">java_home</span> <span class="o">=</span> <span class="n">env_home</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="c1"># Read `java.home` from the JVM itself rather than `realpath(java_bin)`: on</span>
+    <span class="c1"># macOS `/usr/bin/java` is an Apple launcher binary (not a symlink) whose</span>
+    <span class="c1"># `realpath` resolves `java_home` to `/usr`, and on Windows `javapath`</span>
+    <span class="c1"># shims likewise do not live under the JDK root.</span>
+    <span class="n">home_match</span> <span class="o">=</span> <span class="n">_JAVA_HOME_PROP_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">combined_output</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">home_match</span><span class="p">:</span>
+      <span class="n">java_home</span> <span class="o">=</span> <span class="n">home_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">java_home</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">java_bin</span><span class="p">)))</span>
+  <span class="k">return</span> <span class="n">java_bin</span><span class="p">,</span> <span class="n">java_home</span>
+
+
+<span class="c1"># Keep these versions, cache filenames, and POM dependency/shading rules in</span>
+<span class="c1"># sync with `scripts/beam-sql.sh` (#40958, #41090, #41486).</span>
+<span class="n">_MAVEN_WRAPPER_VERSION</span> <span class="o">=</span> <span class="s1">'3.2.0'</span>
+<span class="n">_MAVEN_VERSION</span> <span class="o">=</span> <span class="s1">'3.9.6'</span>
+<span class="n">_MAVEN_SHADE_PLUGIN_VERSION</span> <span class="o">=</span> <span class="s1">'3.5.1'</span>
+<span class="n">_DEFAULT_ICEBERG_VERSION</span> <span class="o">=</span> <span class="s1">'1.12.0'</span>
+<span class="n">_DEFAULT_BIGDATAOSS_GCS_CONNECTOR_VERSION</span> <span class="o">=</span> <span class="s1">'4.0.4'</span>
+<span class="n">_APACHE_SNAPSHOT_REPOSITORY_URL</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'https://repository.apache.org/content/repositories/snapshots/'</span><span class="p">)</span>
+<span class="n">_MAVEN_WRAPPER_JAR_URL</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/'</span>
+    <span class="sa">f</span><span class="s1">'maven-wrapper/</span><span class="si">{</span><span class="n">_MAVEN_WRAPPER_VERSION</span><span class="si">}</span><span class="s1">/'</span>
+    <span class="sa">f</span><span class="s1">'maven-wrapper-</span><span class="si">{</span><span class="n">_MAVEN_WRAPPER_VERSION</span><span class="si">}</span><span class="s1">.jar'</span><span class="p">)</span>
+<span class="n">_MAVEN_DISTRIBUTION_URL</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/'</span>
+    <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">_MAVEN_VERSION</span><span class="si">}</span><span class="s1">/apache-maven-</span><span class="si">{</span><span class="n">_MAVEN_VERSION</span><span class="si">}</span><span class="s1">-bin.zip'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_replace_with_nt_retry</span><span class="p">(</span>
+    <span class="n">tmp_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">dest_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">accept_existing_valid_jar</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">):</span>
+  <span class="k">for</span> <span class="n">attempt</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">,</span> <span class="n">dest_path</span><span class="p">)</span>
+      <span class="k">return</span>
+    <span class="k">except</span> <span class="ne">PermissionError</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="s1">'nt'</span><span class="p">:</span>
+        <span class="k">raise</span>
+      <span class="k">if</span> <span class="n">attempt</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+        <span class="k">continue</span>
+      <span class="k">if</span> <span class="n">accept_existing_valid_jar</span> <span class="ow">and</span> <span class="n">_is_valid_jar</span><span class="p">(</span><span class="n">dest_path</span><span class="p">):</span>
+        <span class="k">return</span>
+      <span class="k">raise</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_maven_wrapper</span><span class="p">(</span><span class="n">beam_home</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Returns cached `maven-wrapper.jar` path, downloading it once safely."""</span>
+  <span class="n">wrapper_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">beam_home</span><span class="p">,</span> <span class="s1">'maven-wrapper'</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">wrapper_dir</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'refusing symlinked Maven Wrapper directory </span><span class="si">{</span><span class="n">wrapper_dir</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span>
+        <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+  <span class="n">wrapper_jar</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+      <span class="n">wrapper_dir</span><span class="p">,</span> <span class="s1">'.mvn'</span><span class="p">,</span> <span class="s1">'wrapper'</span><span class="p">,</span> <span class="s1">'maven-wrapper.jar'</span><span class="p">)</span>
+  <span class="n">wrapper_props</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+      <span class="n">wrapper_dir</span><span class="p">,</span> <span class="s1">'.mvn'</span><span class="p">,</span> <span class="s1">'wrapper'</span><span class="p">,</span> <span class="s1">'maven-wrapper.properties'</span><span class="p">)</span>
+  <span class="k">with</span> <span class="n">_file_lock</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">beam_home</span><span class="p">,</span> <span class="s1">'.maven-wrapper.lock'</span><span class="p">)):</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">_is_valid_jar</span><span class="p">(</span><span class="n">wrapper_jar</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">wrapper_props</span><span class="p">)</span> <span class="ow">and</span>
+        <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">islink</span><span class="p">(</span><span class="n">wrapper_props</span><span class="p">)):</span>
+      <span class="k">return</span> <span class="n">wrapper_jar</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Downloading Maven Wrapper into </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">wrapper_dir</span><span class="p">)</span><span class="si">}</span><span class="s1">...'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="n">props_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">wrapper_jar</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">props_dir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">fd</span><span class="p">,</span> <span class="n">tmp_p</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s1">'.tmp_props_'</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">props_dir</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s1">'distributionUrl=</span><span class="si">{</span><span class="n">_MAVEN_DISTRIBUTION_URL</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+      <span class="n">_replace_with_nt_retry</span><span class="p">(</span><span class="n">tmp_p</span><span class="p">,</span> <span class="n">wrapper_props</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+      <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">tmp_p</span><span class="p">):</span>
+          <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">tmp_p</span><span class="p">)</span>
+    <span class="n">_download_https</span><span class="p">(</span><span class="n">_MAVEN_WRAPPER_JAR_URL</span><span class="p">,</span> <span class="n">wrapper_jar</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_valid_jar</span><span class="p">(</span><span class="n">wrapper_jar</span><span class="p">):</span>
+      <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">wrapper_jar</span><span class="p">)</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'downloaded Maven Wrapper JAR at </span><span class="si">{</span><span class="n">wrapper_jar</span><span class="si">}</span><span class="s1"> is corrupt'</span><span class="p">,</span>
+          <span class="n">_EXIT_FAILED</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">wrapper_jar</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_HttpsOnlyRedirectHandler</span><span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">HTTPRedirectHandler</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Refuses any redirect from `https://` to a non-`https://` scheme."""</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">redirect_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">req</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">headers</span><span class="p">,</span> <span class="n">newurl</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">str</span><span class="p">(</span><span class="n">newurl</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'https://'</span><span class="p">):</span>
+      <span class="k">raise</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'refusing non-HTTPS redirect target </span><span class="si">{</span><span class="n">newurl</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">redirect_request</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">code</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="n">headers</span><span class="p">,</span> <span class="n">newurl</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_https_urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'https://'</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'expected https:// URL, got </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+  <span class="n">opener</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">build_opener</span><span class="p">(</span>
+      <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">HTTPSHandler</span><span class="p">(),</span> <span class="n">_HttpsOnlyRedirectHandler</span><span class="p">())</span>
+  <span class="k">return</span> <span class="n">opener</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_download_https</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">dest_path</span><span class="p">,</span> <span class="n">max_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Downloads an `https://` URL atomically to `dest_path`."""</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'https://'</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'expected https:// URL, got </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+  <span class="n">dest_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">dest_path</span><span class="p">))</span> <span class="ow">or</span> <span class="s1">'.'</span>
+  <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">dest_dir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+  <span class="n">fd</span><span class="p">,</span> <span class="n">tmp_path</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span>
+      <span class="n">prefix</span><span class="o">=</span><span class="s1">'.tmp_dl_'</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s1">'.part'</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">dest_dir</span><span class="p">)</span>
+  <span class="n">fd_open</span> <span class="o">=</span> <span class="kc">True</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">_https_urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span> <span class="k">as</span> <span class="n">resp</span><span class="p">:</span>
+      <span class="n">data</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">max_bytes</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_bytes</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'download from </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s1"> exceeded maximum size (</span><span class="si">{</span><span class="n">max_bytes</span><span class="si">:</span><span class="s1">,</span><span class="si">}</span><span class="s1"> bytes)'</span><span class="p">,</span>
+          <span class="n">_EXIT_FAILED</span><span class="p">)</span>
+    <span class="n">f_obj</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fdopen</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="s1">'wb'</span><span class="p">)</span>
+    <span class="n">fd_open</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">with</span> <span class="n">f_obj</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+      <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">_replace_with_nt_retry</span><span class="p">(</span>
+        <span class="n">tmp_path</span><span class="p">,</span>
+        <span class="n">dest_path</span><span class="p">,</span>
+        <span class="n">accept_existing_valid_jar</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">dest_path</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'.jar'</span><span class="p">))</span>
+  <span class="k">except</span> <span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'failed to download </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_FAILED</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+  <span class="k">finally</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">fd_open</span><span class="p">:</span>
+      <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+      <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">):</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_validated_dep_version</span><span class="p">(</span><span class="n">env_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">default</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+  <span class="n">val</span> <span class="o">=</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">env_var</span><span class="p">)</span> <span class="ow">or</span> <span class="n">default</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+  <span class="k">if</span> <span class="s1">'..'</span> <span class="ow">in</span> <span class="n">val</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_VALID_ARTIFACT_PART</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">val</span><span class="o">.</span><span class="n">lower</span><span class="p">()):</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'invalid </span><span class="si">{</span><span class="n">env_var</span><span class="si">}</span><span class="s1">=</span><span class="si">{</span><span class="n">val</span><span class="si">!r}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">val</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dep_xml</span><span class="p">(</span><span class="n">group_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">artifact_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">version_expr</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+  <span class="c1"># `beam-sdks-java-extensions-sql-jdbc` already bundles Conscrypt (native</span>
+  <span class="c1"># libraries included). Exclude transitive `org.conscrypt:*` artifacts so the</span>
+  <span class="c1"># shaded uber-JAR never mixes two Conscrypt versions on ARM (#41486).</span>
+  <span class="k">return</span> <span class="p">(</span>
+      <span class="s1">'    &lt;dependency&gt;'</span>
+      <span class="sa">f</span><span class="s1">'&lt;groupId&gt;</span><span class="si">{</span><span class="n">xml_escape</span><span class="p">(</span><span class="n">group_id</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/groupId&gt;'</span>
+      <span class="sa">f</span><span class="s1">'&lt;artifactId&gt;</span><span class="si">{</span><span class="n">xml_escape</span><span class="p">(</span><span class="n">artifact_id</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/artifactId&gt;'</span>
+      <span class="sa">f</span><span class="s1">'&lt;version&gt;</span><span class="si">{</span><span class="n">version_expr</span><span class="si">}</span><span class="s1">&lt;/version&gt;'</span>
+      <span class="s1">'&lt;exclusions&gt;&lt;exclusion&gt;&lt;groupId&gt;org.conscrypt&lt;/groupId&gt;'</span>
+      <span class="s1">'&lt;artifactId&gt;*&lt;/artifactId&gt;&lt;/exclusion&gt;&lt;/exclusions&gt;'</span>
+      <span class="s1">'&lt;/dependency&gt;'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_render_pom</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">runner_key</span><span class="p">,</span> <span class="n">ios</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Generates the `pom.xml` used to shade `BeamSqlLine` and selected IOs."""</span>
+  <span class="n">iceberg_ver</span> <span class="o">=</span> <span class="n">xml_escape</span><span class="p">(</span>
+      <span class="n">_validated_dep_version</span><span class="p">(</span><span class="s1">'ICEBERG_VERSION'</span><span class="p">,</span> <span class="n">_DEFAULT_ICEBERG_VERSION</span><span class="p">))</span>
+  <span class="n">gcs_ver</span> <span class="o">=</span> <span class="n">xml_escape</span><span class="p">(</span>
+      <span class="n">_validated_dep_version</span><span class="p">(</span>
+          <span class="s1">'BIGDATAOSS_GCS_CONNECTOR_VERSION'</span><span class="p">,</span>
+          <span class="n">_DEFAULT_BIGDATAOSS_GCS_CONNECTOR_VERSION</span><span class="p">))</span>
+
+  <span class="n">deps</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="c1"># IO dependencies precede `beam-sdks-java-extensions-sql-jdbc` so connector</span>
+  <span class="c1"># classes take precedence during shading (matching `scripts/beam-sql.sh`).</span>
+  <span class="k">for</span> <span class="n">io_name</span> <span class="ow">in</span> <span class="n">ios</span><span class="p">:</span>
+    <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">_dep_xml</span><span class="p">(</span>
+            <span class="s1">'org.apache.beam'</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s1">'beam-sdks-java-io-</span><span class="si">{</span><span class="n">io_name</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+            <span class="s1">'$</span><span class="si">{beam.version}</span><span class="s1">'</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">io_name</span> <span class="o">==</span> <span class="s1">'delta'</span><span class="p">:</span>
+      <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+          <span class="n">_dep_xml</span><span class="p">(</span>
+              <span class="s1">'org.apache.beam'</span><span class="p">,</span>
+              <span class="s1">'beam-sdks-java-extensions-sql-delta'</span><span class="p">,</span>
+              <span class="s1">'$</span><span class="si">{beam.version}</span><span class="s1">'</span><span class="p">))</span>
+      <span class="k">for</span> <span class="n">gcs_art</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'gcs-connector'</span><span class="p">,</span> <span class="s1">'util-hadoop'</span><span class="p">,</span> <span class="s1">'gcsio'</span><span class="p">,</span> <span class="s1">'util'</span><span class="p">):</span>
+        <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_dep_xml</span><span class="p">(</span><span class="s1">'com.google.cloud.bigdataoss'</span><span class="p">,</span> <span class="n">gcs_art</span><span class="p">,</span> <span class="n">gcs_ver</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">io_name</span> <span class="o">==</span> <span class="s1">'iceberg'</span><span class="p">:</span>
+      <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+          <span class="n">_dep_xml</span><span class="p">(</span>
+              <span class="s1">'org.apache.beam'</span><span class="p">,</span>
+              <span class="s1">'beam-sdks-java-extensions-sql-iceberg'</span><span class="p">,</span>
+              <span class="s1">'$</span><span class="si">{beam.version}</span><span class="s1">'</span><span class="p">))</span>
+      <span class="k">for</span> <span class="n">ice_art</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'iceberg-aws'</span><span class="p">,</span> <span class="s1">'iceberg-aws-bundle'</span><span class="p">,</span> <span class="s1">'iceberg-gcp'</span><span class="p">):</span>
+        <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_dep_xml</span><span class="p">(</span><span class="s1">'org.apache.iceberg'</span><span class="p">,</span> <span class="n">ice_art</span><span class="p">,</span> <span class="n">iceberg_ver</span><span class="p">))</span>
+
+  <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+      <span class="n">_dep_xml</span><span class="p">(</span>
+          <span class="s1">'org.apache.beam'</span><span class="p">,</span>
+          <span class="s1">'beam-sdks-java-extensions-sql-jdbc'</span><span class="p">,</span>
+          <span class="s1">'$</span><span class="si">{beam.version}</span><span class="s1">'</span><span class="p">))</span>
+  <span class="k">if</span> <span class="n">_RUNNER_ARTIFACTS</span><span class="p">[</span><span class="n">runner_key</span><span class="p">]:</span>
+    <span class="n">deps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">_dep_xml</span><span class="p">(</span>
+            <span class="s1">'org.apache.beam'</span><span class="p">,</span> <span class="n">_RUNNER_ARTIFACTS</span><span class="p">[</span><span class="n">runner_key</span><span class="p">],</span>
+            <span class="s1">'$</span><span class="si">{beam.version}</span><span class="s1">'</span><span class="p">))</span>
+  <span class="n">repos_block</span> <span class="o">=</span> <span class="s1">''</span>
+  <span class="k">if</span> <span class="s1">'snapshot'</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">version</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+    <span class="n">repos_block</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s1">'</span><span class="se">\n</span><span class="s1">  &lt;repositories&gt;&lt;repository&gt;&lt;id&gt;apache.snapshots&lt;/id&gt;'</span>
+        <span class="sa">f</span><span class="s1">'&lt;url&gt;</span><span class="si">{</span><span class="n">_APACHE_SNAPSHOT_REPOSITORY_URL</span><span class="si">}</span><span class="s1">&lt;/url&gt;'</span>
+        <span class="s1">'&lt;releases&gt;&lt;enabled&gt;false&lt;/enabled&gt;&lt;/releases&gt;'</span>
+        <span class="s1">'&lt;snapshots&gt;&lt;enabled&gt;true&lt;/enabled&gt;&lt;updatePolicy&gt;always&lt;/updatePolicy&gt;'</span>
+        <span class="s1">'&lt;/snapshots&gt;&lt;/repository&gt;&lt;/repositories&gt;'</span><span class="p">)</span>
+  <span class="n">shade_mr</span> <span class="o">=</span> <span class="s1">'org.apache.maven.plugins.shade.resource.ManifestResourceTransformer'</span>
+  <span class="n">shade_sr</span> <span class="o">=</span> <span class="s1">'org.apache.maven.plugins.shade.resource.ServicesResourceTransformer'</span>
+  <span class="k">return</span> <span class="p">(</span>
+      <span class="s1">'&lt;project xmlns="http://maven.apache.org/POM/4.0.0"</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 '</span>
+      <span class="s1">'http://maven.apache.org/xsd/maven-4.0.0.xsd"&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'  &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'  &lt;groupId&gt;org.apache.beam&lt;/groupId&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'  &lt;artifactId&gt;beam-sql-shell-runner&lt;/artifactId&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'  &lt;version&gt;1.0&lt;/version&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="sa">f</span><span class="s1">'  &lt;dependencies&gt;</span><span class="se">\n</span><span class="si">{</span><span class="nb">chr</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">deps</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s1">  &lt;/dependencies&gt;</span><span class="si">{</span><span class="n">repos_block</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="sa">f</span><span class="s1">'  &lt;properties&gt;&lt;beam.version&gt;</span><span class="si">{</span><span class="n">xml_escape</span><span class="p">(</span><span class="n">version</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/beam.version&gt;&lt;/properties&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'  &lt;build&gt;&lt;plugins&gt;&lt;plugin&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'    &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'    &lt;artifactId&gt;maven-shade-plugin&lt;/artifactId&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="sa">f</span><span class="s1">'    &lt;version&gt;</span><span class="si">{</span><span class="n">_MAVEN_SHADE_PLUGIN_VERSION</span><span class="si">}</span><span class="s1">&lt;/version&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'    &lt;executions&gt;&lt;execution&gt;&lt;phase&gt;package&lt;/phase&gt;&lt;goals&gt;&lt;goal&gt;shade&lt;/goal&gt;&lt;/goals&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'      &lt;configuration&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="sa">f</span><span class="s1">'        &lt;transformers&gt;&lt;transformer implementation="</span><span class="si">{</span><span class="n">shade_mr</span><span class="si">}</span><span class="s1">"&gt;'</span>
+      <span class="s1">'&lt;manifestEntries&gt;&lt;Multi-Release&gt;true&lt;/Multi-Release&gt;&lt;/manifestEntries&gt;'</span>
+      <span class="sa">f</span><span class="s1">'&lt;/transformer&gt;&lt;transformer implementation="</span><span class="si">{</span><span class="n">shade_sr</span><span class="si">}</span><span class="s1">"/&gt;&lt;/transformers&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'        &lt;filters&gt;&lt;filter&gt;&lt;artifact&gt;*:*&lt;/artifact&gt;&lt;excludes&gt;'</span>
+      <span class="s1">'&lt;exclude&gt;META-INF/*.SF&lt;/exclude&gt;&lt;exclude&gt;META-INF/*.DSA&lt;/exclude&gt;'</span>
+      <span class="s1">'&lt;exclude&gt;META-INF/*.RSA&lt;/exclude&gt;&lt;/excludes&gt;&lt;/filter&gt;&lt;/filters&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'      &lt;/configuration&gt;&lt;/execution&gt;&lt;/executions&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'  &lt;/plugin&gt;&lt;/plugins&gt;&lt;/build&gt;</span><span class="se">\n</span><span class="s1">'</span>
+      <span class="s1">'&lt;/project&gt;</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_shaded_jar</span><span class="p">(</span>
+    <span class="n">wrapper_jar</span><span class="p">,</span>
+    <span class="n">java_home</span><span class="p">,</span>
+    <span class="n">version</span><span class="p">,</span>
+    <span class="n">runner_key</span><span class="p">,</span>
+    <span class="n">ios</span><span class="p">,</span>
+    <span class="n">jar_path</span><span class="p">,</span>
+    <span class="n">debug</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">java_bin</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Builds the Beam SQL shaded uber-JAR and caches it atomically."""</span>
+  <span class="k">with</span> <span class="n">_file_lock</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">jar_path</span><span class="si">}</span><span class="s1">.lock'</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">_is_valid_jar</span><span class="p">(</span><span class="n">jar_path</span><span class="p">):</span>
+      <span class="nb">print</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'Using cached Beam SQL JAR: </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">jar_path</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+          <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+      <span class="k">return</span>
+
+    <span class="n">safe_ios</span> <span class="o">=</span> <span class="p">[</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ios</span><span class="p">]</span>
+    <span class="n">io_desc</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">', ios: </span><span class="si">{</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">safe_ios</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span> <span class="k">if</span> <span class="n">safe_ios</span> <span class="k">else</span> <span class="s1">''</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Building Beam SQL v</span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">version</span><span class="p">)</span><span class="si">}</span><span class="s1"> JAR '</span>
+        <span class="sa">f</span><span class="s1">'(runner: </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">runner_key</span><span class="p">)</span><span class="si">}{</span><span class="n">io_desc</span><span class="si">}</span><span class="s1">); '</span>
+        <span class="s1">'this takes a moment on first run...'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">env</span><span class="p">[</span><span class="s1">'JAVA_HOME'</span><span class="p">]</span> <span class="o">=</span> <span class="n">java_home</span>
+    <span class="n">resolved_java</span> <span class="o">=</span> <span class="n">java_bin</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="n">java_home</span><span class="p">,</span> <span class="s1">'bin'</span><span class="p">,</span> <span class="s1">'java.exe'</span> <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'nt'</span> <span class="k">else</span> <span class="s1">'java'</span><span class="p">)</span>
+    <span class="n">wrapper_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">wrapper_jar</span><span class="p">))))</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">work_dir</span><span class="p">:</span>
+      <span class="n">pom_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">work_dir</span><span class="p">,</span> <span class="s1">'pom.xml'</span><span class="p">)</span>
+      <span class="n">Path</span><span class="p">(</span><span class="n">pom_path</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+          <span class="n">_render_pom</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="n">runner_key</span><span class="p">,</span> <span class="n">ios</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">)</span>
+      <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span>
+          <span class="n">resolved_java</span><span class="p">,</span>
+          <span class="sa">f</span><span class="s1">'-Dmaven.multiModuleProjectDirectory=</span><span class="si">{</span><span class="n">wrapper_dir</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+          <span class="s1">'-cp'</span><span class="p">,</span>
+          <span class="n">wrapper_jar</span><span class="p">,</span>
+          <span class="n">_WRAPPER_MAIN_CLASS</span><span class="p">,</span>
+          <span class="s1">'-f'</span><span class="p">,</span>
+          <span class="n">pom_path</span><span class="p">,</span>
+      <span class="p">]</span>
+      <span class="k">if</span> <span class="ow">not</span> <span class="n">debug</span><span class="p">:</span>
+        <span class="n">cmd</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">'-q'</span><span class="p">)</span>
+      <span class="n">cmd</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s1">'--batch-mode'</span><span class="p">,</span> <span class="s1">'package'</span><span class="p">])</span>
+      <span class="k">if</span> <span class="n">debug</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s1">'+ '</span> <span class="o">+</span> <span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cmd</span><span class="p">),</span>
+            <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">details</span> <span class="o">=</span> <span class="s1">''</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="n">proc</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="n">cmd</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">,</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">check</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">details</span> <span class="o">=</span> <span class="p">(</span><span class="n">proc</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="n">proc</span><span class="o">.</span><span class="n">stdout</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+
+      <span class="n">built_jar</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+          <span class="n">work_dir</span><span class="p">,</span> <span class="s1">'target'</span><span class="p">,</span> <span class="s1">'beam-sql-shell-runner-1.0.jar'</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">proc</span><span class="o">.</span><span class="n">returncode</span> <span class="o">!=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_is_valid_jar</span><span class="p">(</span><span class="n">built_jar</span><span class="p">):</span>
+        <span class="k">if</span> <span class="s1">'Could not find artifact org.apache.beam:'</span> <span class="ow">in</span> <span class="n">details</span><span class="p">:</span>
+          <span class="n">match_ln</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span>
+              <span class="n">ln</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">details</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span>
+              <span class="k">if</span> <span class="s1">'Could not find artifact org.apache.beam:'</span> <span class="ow">in</span> <span class="n">ln</span><span class="p">),</span>
+                          <span class="n">details</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+          <span class="n">last_ln</span> <span class="o">=</span> <span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">match_ln</span><span class="p">)</span>
+          <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+              <span class="sa">f</span><span class="s1">'Maven could not resolve a Beam </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">version</span><span class="p">)</span><span class="si">}</span><span class="s1"> '</span>
+              <span class="sa">f</span><span class="s1">'artifact:</span><span class="se">\n</span><span class="s1">  </span><span class="si">{</span><span class="n">last_ln</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+              <span class="s1">'  check --version (`beam sql --list-versions`) and --io '</span>
+              <span class="s1">'(`beam sql --list-ios`)'</span><span class="p">,</span>
+              <span class="n">_EXIT_USAGE</span><span class="p">)</span>
+        <span class="n">clean_details</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">ln</span><span class="p">)</span> <span class="k">for</span> <span class="n">ln</span> <span class="ow">in</span> <span class="n">details</span><span class="o">.</span><span class="n">splitlines</span><span class="p">())</span>
+        <span class="n">suffix</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">':</span><span class="se">\n</span><span class="si">{</span><span class="n">clean_details</span><span class="si">}</span><span class="s1">'</span> <span class="k">if</span> <span class="n">clean_details</span> <span class="k">else</span> <span class="s1">''</span>
+        <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'Maven build for Beam SQL JAR failed</span><span class="si">{</span><span class="n">suffix</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">_EXIT_FAILED</span><span class="p">)</span>
+
+      <span class="n">jar_dir</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">jar_path</span><span class="p">))</span> <span class="ow">or</span> <span class="s1">'.'</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">jar_dir</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="mo">0o700</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+      <span class="n">fd</span><span class="p">,</span> <span class="n">tmp_jar</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkstemp</span><span class="p">(</span>
+          <span class="n">prefix</span><span class="o">=</span><span class="s1">'.tmp_jar_'</span><span class="p">,</span> <span class="n">suffix</span><span class="o">=</span><span class="s1">'.part'</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">jar_dir</span><span class="p">)</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="n">shutil</span><span class="o">.</span><span class="n">copyfile</span><span class="p">(</span><span class="n">built_jar</span><span class="p">,</span> <span class="n">tmp_jar</span><span class="p">)</span>
+        <span class="n">_replace_with_nt_retry</span><span class="p">(</span>
+            <span class="n">tmp_jar</span><span class="p">,</span> <span class="n">jar_path</span><span class="p">,</span> <span class="n">accept_existing_valid_jar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+      <span class="k">finally</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>
+          <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">tmp_jar</span><span class="p">):</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">tmp_jar</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Cached Beam SQL JAR at </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">jar_path</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+
+
+<span class="n">_METADATA_URL</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'https://repo1.maven.org/maven2/org/apache/beam/'</span>
+    <span class="s1">'beam-sdks-java-core/maven-metadata.xml'</span><span class="p">)</span>
+<span class="n">_KNOWN_IOS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'amazon-web-services2 amqp azure azure-cosmos cassandra cdap clickhouse '</span>
+    <span class="s1">'csv debezium delta elasticsearch google-ads google-cloud-platform '</span>
+    <span class="s1">'hadoop-format hbase hcatalog iceberg influxdb jdbc jms json kafka '</span>
+    <span class="s1">'kinesis kudu mongodb mqtt neo4j parquet pulsar rabbitmq redis '</span>
+    <span class="s1">'singlestore snowflake solace solr sparkreceiver splunk synthetic thrift '</span>
+    <span class="s1">'tika xml'</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="n">_EXCLUDED_IO_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(tests?|expansion-service|parent|upgrade)'</span><span class="p">)</span>
+<span class="n">_EXCLUDED_RUNNER_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s1">'(tests?|parent|core-construction|core-java|extensions|job-server|'</span>
+    <span class="sa">r</span><span class="s1">'legacy-worker|windmill|examples|experimental|orchestrator|'</span>
+    <span class="sa">r</span><span class="s1">'java-fn-execution|java-job-service|gcp-gcemd|gcp-gcsproxy|'</span>
+    <span class="sa">r</span><span class="s1">'local-java-core|portability-java|prism-java|reference-java)'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fetch_text</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">max_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">):</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'https://'</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'expected https:// URL, got </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s1">'</span><span class="p">)</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">_https_urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span> <span class="k">as</span> <span class="n">resp</span><span class="p">:</span>
+      <span class="n">raw</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">max_bytes</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+      <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_bytes</span> <span class="k">else</span> <span class="n">raw</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">)</span>
+  <span class="k">except</span> <span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="ne">UnicodeDecodeError</span><span class="p">):</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fetch_maven_versions</span><span class="p">():</span>
+  <span class="n">xml_text</span> <span class="o">=</span> <span class="n">_fetch_text</span><span class="p">(</span><span class="n">_METADATA_URL</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">xml_text</span> <span class="ow">or</span> <span class="s1">'&lt;!DOCTYPE'</span> <span class="ow">in</span> <span class="n">xml_text</span> <span class="ow">or</span> <span class="s1">'&lt;!ENTITY'</span> <span class="ow">in</span> <span class="n">xml_text</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">[]</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">ET</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">xml_text</span><span class="p">)</span>
+  <span class="k">except</span> <span class="n">ET</span><span class="o">.</span><span class="n">ParseError</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">[]</span>
+  <span class="n">versions</span> <span class="o">=</span> <span class="p">[]</span>
+  <span class="k">for</span> <span class="n">el</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="s1">'.//versions/version'</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">el</span><span class="o">.</span><span class="n">text</span><span class="p">:</span>
+      <span class="k">continue</span>
+    <span class="n">raw_v</span> <span class="o">=</span> <span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">el</span><span class="o">.</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">raw_v</span> <span class="ow">and</span> <span class="n">raw_v</span> <span class="o">==</span> <span class="n">el</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">and</span>
+        <span class="s1">'SNAPSHOT'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">raw_v</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="ow">and</span> <span class="s1">'..'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">raw_v</span> <span class="ow">and</span>
+        <span class="n">_VALID_ARTIFACT_PART</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">raw_v</span><span class="o">.</span><span class="n">lower</span><span class="p">())):</span>
+      <span class="n">versions</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">raw_v</span><span class="p">)</span>
+  <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+      <span class="n">versions</span><span class="p">,</span>
+      <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">p</span><span class="p">))</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+                     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s1">'[.-]'</span><span class="p">,</span> <span class="n">v</span><span class="p">)],</span>
+      <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_query_maven_artifacts</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">excluded_re</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+  <span class="n">version_filter</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="sa">f</span><span class="s1">'+AND+v:</span><span class="si">{</span><span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">version</span><span class="p">),</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s2">"._-"</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span>
+      <span class="k">if</span> <span class="n">version</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
+  <span class="n">url</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="s1">'https://search.maven.org/solrsearch/select?'</span>
+      <span class="sa">f</span><span class="s1">'q=g:org.apache.beam+AND+a:</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s1">*</span><span class="si">{</span><span class="n">version_filter</span><span class="si">}</span><span class="s1">&amp;rows=100&amp;wt=json'</span><span class="p">)</span>
+  <span class="n">body</span> <span class="o">=</span> <span class="n">_fetch_text</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">body</span><span class="p">:</span>
+    <span class="k">return</span> <span class="p">[]</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">docs</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'response'</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'docs'</span><span class="p">,</span> <span class="p">[])</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">:</span>
+      <span class="n">art</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">''</span><span class="p">))</span>
+      <span class="k">if</span> <span class="ow">not</span> <span class="n">art</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">):</span>
+        <span class="k">continue</span>
+      <span class="n">raw_suf</span> <span class="o">=</span> <span class="n">art</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">prefix</span><span class="p">):]</span>
+      <span class="n">clean_suf</span> <span class="o">=</span> <span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">raw_suf</span><span class="p">)</span>
+      <span class="k">if</span> <span class="p">(</span><span class="n">clean_suf</span> <span class="ow">and</span> <span class="n">clean_suf</span> <span class="o">==</span> <span class="n">raw_suf</span> <span class="ow">and</span> <span class="s1">'..'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">clean_suf</span> <span class="ow">and</span>
+          <span class="n">_VALID_ARTIFACT_PART</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">clean_suf</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span> <span class="ow">and</span>
+          <span class="ow">not</span> <span class="n">excluded_re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">clean_suf</span><span class="p">)):</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">clean_suf</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+  <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_list_versions</span><span class="p">():</span>
+  <span class="n">versions</span> <span class="o">=</span> <span class="n">_fetch_maven_versions</span><span class="p">()</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">versions</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">SqlError</span><span class="p">(</span>
+        <span class="s1">'could not retrieve Beam versions from Maven Central; '</span>
+        <span class="s1">'check your network connection'</span><span class="p">,</span>
+        <span class="n">_EXIT_FAILED</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="s1">'10 latest Apache Beam releases:'</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">ver</span> <span class="ow">in</span> <span class="n">versions</span><span class="p">[:</span><span class="mi">10</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">ver</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+  <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_list_ios</span><span class="p">():</span>
+  <span class="n">ios</span> <span class="o">=</span> <span class="n">_query_maven_artifacts</span><span class="p">(</span><span class="s1">'beam-sdks-java-io-'</span><span class="p">,</span> <span class="n">_EXCLUDED_IO_RE</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">ios</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s1">'warning: could not reach Maven Central; showing known IO connectors:'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="n">textwrap</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span>
+            <span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_KNOWN_IOS</span><span class="p">),</span>
+            <span class="n">width</span><span class="o">=</span><span class="mi">78</span><span class="p">,</span>
+            <span class="n">initial_indent</span><span class="o">=</span><span class="s1">'  '</span><span class="p">,</span>
+            <span class="n">subsequent_indent</span><span class="o">=</span><span class="s1">'  '</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">_EXIT_FAILED</span>
+  <span class="nb">print</span><span class="p">(</span><span class="s1">'Available Apache Beam SQL IO connectors:'</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span>
+      <span class="n">textwrap</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span>
+          <span class="s1">' '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">ios</span><span class="p">),</span>
+          <span class="n">width</span><span class="o">=</span><span class="mi">78</span><span class="p">,</span>
+          <span class="n">initial_indent</span><span class="o">=</span><span class="s1">'  '</span><span class="p">,</span>
+          <span class="n">subsequent_indent</span><span class="o">=</span><span class="s1">'  '</span><span class="p">))</span>
+  <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_list_runners</span><span class="p">(</span><span class="n">version</span><span class="p">):</span>
+  <span class="n">safe_ver</span> <span class="o">=</span> <span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">version</span><span class="p">)</span>
+  <span class="n">runners</span> <span class="o">=</span> <span class="n">_query_maven_artifacts</span><span class="p">(</span>
+      <span class="s1">'beam-runners-'</span><span class="p">,</span> <span class="n">_EXCLUDED_RUNNER_RE</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">runners</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'warning: could not fetch runners for Beam </span><span class="si">{</span><span class="n">safe_ver</span><span class="si">}</span><span class="s1"> from Maven '</span>
+        <span class="s1">'Central; supported by `beam sql`:'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'  direct    - DirectRunner (runs locally, default)'</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'  dataflow  - DataflowRunner (runs on Google Cloud Dataflow)'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_EXIT_FAILED</span>
+  <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Available runners in Maven Central (Beam </span><span class="si">{</span><span class="n">safe_ver</span><span class="si">}</span><span class="s1">):'</span><span class="p">)</span>
+  <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">runners</span><span class="p">:</span>
+    <span class="n">safe_raw</span> <span class="o">=</span> <span class="n">_sanitize_log_token</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">safe_raw</span> <span class="o">==</span> <span class="s1">'direct-java'</span><span class="p">:</span>
+      <span class="nb">print</span><span class="p">(</span><span class="s1">'  direct    - DirectRunner (supported by beam sql, default)'</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">safe_raw</span> <span class="o">==</span> <span class="s1">'google-cloud-dataflow-java'</span><span class="p">:</span>
+      <span class="nb">print</span><span class="p">(</span><span class="s1">'  dataflow  - DataflowRunner (supported by beam sql)'</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">clean</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(-java$|^gcp-|^local-)'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="n">safe_raw</span><span class="p">)</span>
+      <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'  </span><span class="si">{</span><span class="n">clean</span><span class="si">:</span><span class="s1">&lt;9</span><span class="si">}</span><span class="s1"> - </span><span class="si">{</span><span class="n">safe_raw</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span>
+      <span class="s2">"</span><span class="se">\n</span><span class="s2">Note: `beam sql --runner` currently supports 'direct' and 'dataflow'."</span><span class="p">)</span>
+  <span class="k">return</span> <span class="mi">0</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright %Y, Apache Beam.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

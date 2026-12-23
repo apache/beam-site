@@ -1,0 +1,721 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apache_beam.ml.inference.autoscaling_metrics &mdash; Apache Beam 2.79.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=409b9679"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Apache Beam
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.cli.html">apache_beam.cli package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.coders.html">apache_beam.coders package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.dataframe.html">apache_beam.dataframe package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.io.html">apache_beam.io package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.metrics.html">apache_beam.metrics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.ml.html">apache_beam.ml package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.options.html">apache_beam.options package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.portability.html">apache_beam.portability package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.runners.html">apache_beam.runners package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.testing.html">apache_beam.testing package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.transforms.html">apache_beam.transforms package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.typehints.html">apache_beam.typehints package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.utils.html">apache_beam.utils package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.yaml.html">apache_beam.yaml package</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.error.html">apache_beam.error module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.pipeline.html">apache_beam.pipeline module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.pvalue.html">apache_beam.pvalue module</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Apache Beam</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">apache_beam.ml.inference.autoscaling_metrics</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apache_beam.ml.inference.autoscaling_metrics</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1"># Licensed to the Apache Software Foundation (ASF) under one or more</span>
+<span class="c1"># contributor license agreements.  See the NOTICE file distributed with</span>
+<span class="c1"># this work for additional information regarding copyright ownership.</span>
+<span class="c1"># The ASF licenses this file to You under the Apache License, Version 2.0</span>
+<span class="c1"># (the "License"); you may not use this file except in compliance with</span>
+<span class="c1"># the License.  You may obtain a copy of the License at</span>
+<span class="c1">#</span>
+<span class="c1">#    http://www.apache.org/licenses/LICENSE-2.0</span>
+<span class="c1">#</span>
+<span class="c1"># Unless required by applicable law or agreed to in writing, software</span>
+<span class="c1"># distributed under the License is distributed on an "AS IS" BASIS,</span>
+<span class="c1"># WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span class="c1"># See the License for the specific language governing permissions and</span>
+<span class="c1"># limitations under the License.</span>
+<span class="c1">#</span>
+
+<span class="sd">"""Capacity-based autoscaling signal for model handlers that run a model server.</span>
+
+<span class="sd">Dataflow's GPU autoscaling reads the process-wide distribution</span>
+<span class="sd">``num_loaded_models_&lt;tag&gt;`` in the ``BeamML_ModelManager`` namespace as how</span>
+<span class="sd">many requests each worker can handle, and sizes the pool roughly as</span>
+<span class="sd">``ceil(backlog / value)``. ``ModelManager`` publishes the number of loaded</span>
+<span class="sd">model copies there. A handler that serves inference through an out-of-process</span>
+<span class="sd">model server (vLLM, Triton, ...) always has exactly one copy per worker, so it</span>
+<span class="sd">publishes an estimate of the worker's capacity under that metric instead.</span>
+
+<span class="sd">:class:`PrometheusNumLoadedModelsPublisher` reads the server's metrics over</span>
+<span class="sd">HTTP, so the server must:</span>
+
+<span class="sd">* run on the same worker as the handler and serve the Prometheus text format</span>
+<span class="sd">  at ``http://localhost:&lt;port&gt;/metrics``;</span>
+<span class="sd">* export a counter of completed requests (monotonically increasing, reset only</span>
+<span class="sd">  when the server restarts), e.g. vLLM's ``vllm:request_success_total``; and</span>
+<span class="sd">* export a gauge of the requests currently in flight, e.g. vLLM's</span>
+<span class="sd">  ``vllm:num_requests_running``.</span>
+
+<span class="sd">A handler for such a server (vLLM, for example) supplies only the two metric</span>
+<span class="sd">names, a way to find the port, and the RunInference model identifier::</span>
+
+<span class="sd">  publisher = PrometheusNumLoadedModelsPublisher(</span>
+<span class="sd">      metrics_port_fn=lambda: server.port if server.is_up else None,</span>
+<span class="sd">      completed_metric='vllm:request_success_total',</span>
+<span class="sd">      running_metric='vllm:num_requests_running',</span>
+<span class="sd">      model_identifier=model_identifier,</span>
+<span class="sd">      model_name=model_name,</span>
+<span class="sd">      config=autoscaling_config)  # An AutoscalingMetricConfig, or None.</span>
+<span class="sd">  publisher.start()  # Once the server is reachable; publisher.stop() at exit.</span>
+
+<span class="sd">If the server exports different metrics,</span>
+<span class="sd">``AutoscalingMetricConfig.load_signal_fn`` can replace the scrape and the</span>
+<span class="sd">estimate: it is given the server's port and returns the capacity directly.</span>
+
+<span class="sd">The public API is :class:`PrometheusNumLoadedModelsPublisher` and</span>
+<span class="sd">:class:`AutoscalingMetricConfig`; everything else is an implementation detail.</span>
+<span class="sd">"""</span>
+
+<span class="c1"># pytype: skip-file</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NamedTuple</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.metrics.execution</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricsEnvironment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.metrics.metricbase</span><span class="w"> </span><span class="kn">import</span> <span class="n">MetricName</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'AutoscalingMetricConfig'</span><span class="p">,</span>
+    <span class="s1">'PrometheusNumLoadedModelsPublisher'</span><span class="p">,</span>
+<span class="p">]</span>
+
+<span class="c1"># The metric the runner reads (shared with model_manager.py).</span>
+<span class="n">MODEL_MANAGER_METRICS_NAMESPACE</span> <span class="o">=</span> <span class="s1">'BeamML_ModelManager'</span>
+<span class="n">NUM_LOADED_MODELS_METRIC_PREFIX</span> <span class="o">=</span> <span class="s1">'num_loaded_models_'</span>
+
+<span class="n">DEFAULT_POLL_INTERVAL_SECS</span> <span class="o">=</span> <span class="mf">5.0</span>
+
+<span class="c1"># Estimator defaults.</span>
+<span class="c1"># A larger multiplier lets each worker hold more backlog (fewer workers); a</span>
+<span class="c1"># smaller one scales out more aggressively.</span>
+<span class="n">DEFAULT_MULTIPLIER</span> <span class="o">=</span> <span class="mf">1.0</span>
+<span class="n">DEFAULT_SIGNAL_WINDOW_SECS</span> <span class="o">=</span> <span class="mf">1800.0</span>  <span class="c1"># 30 minutes.</span>
+<span class="n">DEFAULT_RUNNING_PERCENTILE</span> <span class="o">=</span> <span class="mf">90.0</span>
+<span class="n">DEFAULT_MIN_REQUESTS</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">DEFAULT_WARMUP_TIMEOUT_SECS</span> <span class="o">=</span> <span class="mf">10.0</span>
+
+<span class="c1"># How _CompletionRateCapacityEstimator turns its samples into an estimate.</span>
+<span class="n">CONCURRENCY</span> <span class="o">=</span> <span class="s1">'concurrency'</span>
+<span class="n">WINDOW_MEAN</span> <span class="o">=</span> <span class="s1">'window_mean'</span>
+<span class="n">WINDOW_MAX</span> <span class="o">=</span> <span class="s1">'window_max'</span>
+<span class="n">LIFETIME_MAX</span> <span class="o">=</span> <span class="s1">'lifetime_max'</span>
+<span class="n">_AGGREGATIONS</span> <span class="o">=</span> <span class="p">(</span><span class="n">CONCURRENCY</span><span class="p">,</span> <span class="n">WINDOW_MEAN</span><span class="p">,</span> <span class="n">WINDOW_MAX</span><span class="p">,</span> <span class="n">LIFETIME_MAX</span><span class="p">)</span>
+
+<span class="c1"># One sample line of the Prometheus text format:</span>
+<span class="c1">#   metric_name{label="value",...} value [timestamp]</span>
+<span class="n">_PROMETHEUS_SAMPLE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s1">'(?P&lt;name&gt;[a-zA-Z_:][a-zA-Z0-9_:]*)'</span>
+    <span class="sa">r</span><span class="s1">'(?:\{(?P&lt;labels&gt;(?:[^"}]|"(?:[^"</span><span class="se">\\</span><span class="s1">]|</span><span class="se">\\</span><span class="s1">.)*")*)\})?'</span>
+    <span class="sa">r</span><span class="s1">'\s+(?P&lt;value&gt;\S+)'</span><span class="p">)</span>
+<span class="c1"># One label pair; values are quoted and may contain \\, \" and \n escapes.</span>
+<span class="n">_PROMETHEUS_LABEL_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s1">'(?P&lt;name&gt;[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*"(?P&lt;value&gt;(?:[^"</span><span class="se">\\</span><span class="s1">]|</span><span class="se">\\</span><span class="s1">.)*)"'</span><span class="p">)</span>
+<span class="n">_PROMETHEUS_ESCAPE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'</span><span class="se">\\</span><span class="s1">(.)'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sanitize_metric_tag</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Turns a model name into a metric-tag-safe token.</span>
+
+<span class="sd">  Only used for the fallback tag of handlers running outside RunInference; the</span>
+<span class="sd">  RunInference model identifier is always used verbatim.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    name: The model name (may contain ``/``, ``:`` etc.).</span>
+
+<span class="sd">  Returns:</span>
+<span class="sd">    ``name`` with characters outside ``[A-Za-z0-9_]`` replaced by ``_``.</span>
+<span class="sd">  """</span>
+  <span class="k">return</span> <span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">c</span> <span class="k">if</span> <span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">isalnum</span><span class="p">()</span> <span class="ow">or</span> <span class="n">c</span> <span class="o">==</span> <span class="s1">'_'</span><span class="p">)</span> <span class="k">else</span> <span class="s1">'_'</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">name</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_scrape_prometheus_metrics</span><span class="p">(</span>
+    <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">timeout_secs</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'/metrics'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Fetches a local Prometheus endpoint.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    port: Port of the server on ``localhost``.</span>
+<span class="sd">    timeout_secs: Request timeout.</span>
+<span class="sd">    path: Endpoint path.</span>
+
+<span class="sd">  Returns:</span>
+<span class="sd">    The response body, or ``None`` on any failure (e.g. the server is still</span>
+<span class="sd">    starting or restarting), so callers can simply skip that sample.</span>
+<span class="sd">  """</span>
+  <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'http://localhost:</span><span class="si">{</span><span class="n">port</span><span class="si">}{</span><span class="n">path</span><span class="si">}</span><span class="s1">'</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout_secs</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s1">'replace'</span><span class="p">)</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-except</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_prometheus_labels</span><span class="p">(</span><span class="n">label_str</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Parses the inside of ``{k="v",...}``, undoing backslash escapes."""</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">unescape</span><span class="p">(</span><span class="n">match</span><span class="p">:</span> <span class="n">re</span><span class="o">.</span><span class="n">Match</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span> <span class="k">if</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'n'</span> <span class="k">else</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+  <span class="k">return</span> <span class="p">{</span>
+      <span class="k">match</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]:</span> <span class="n">_PROMETHEUS_ESCAPE_RE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">unescape</span><span class="p">,</span> <span class="n">match</span><span class="p">[</span><span class="s1">'value'</span><span class="p">])</span>
+      <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">_PROMETHEUS_LABEL_RE</span><span class="o">.</span><span class="n">finditer</span><span class="p">(</span><span class="n">label_str</span><span class="p">)</span>
+  <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_prometheus_metric</span><span class="p">(</span>
+    <span class="n">metrics_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">metric_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">label_filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""Sums the values of one metric from Prometheus text-format exposition.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    metrics_text: The full body returned by the server's ``/metrics`` endpoint.</span>
+<span class="sd">    metric_name: The exact sample name to match (e.g.</span>
+<span class="sd">      ``vllm:num_requests_running``).</span>
+<span class="sd">    label_filter: If provided, only samples whose labels contain all of these</span>
+<span class="sd">      key/value pairs are summed.</span>
+
+<span class="sd">  Returns:</span>
+<span class="sd">    The sum of the matching sample values, or ``None`` if there are none.</span>
+<span class="sd">  """</span>
+  <span class="n">total</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">metrics_text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">_PROMETHEUS_SAMPLE_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+    <span class="c1"># Comment, blank and other-metric lines don't match.</span>
+    <span class="k">if</span> <span class="n">match</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">match</span><span class="p">[</span><span class="s1">'name'</span><span class="p">]</span> <span class="o">!=</span> <span class="n">metric_name</span><span class="p">:</span>
+      <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">label_filter</span><span class="p">:</span>
+      <span class="n">labels</span> <span class="o">=</span> <span class="n">_parse_prometheus_labels</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="s1">'labels'</span><span class="p">]</span> <span class="ow">or</span> <span class="s1">''</span><span class="p">)</span>
+      <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">labels</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">!=</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">label_filter</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+        <span class="k">continue</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="s1">'value'</span><span class="p">])</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+      <span class="k">continue</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">value</span> <span class="k">if</span> <span class="n">total</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">total</span> <span class="o">+</span> <span class="n">value</span>
+  <span class="k">return</span> <span class="n">total</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_nearest_rank_percentile</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">q</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Nearest-rank percentile (``q`` in [0, 100]) of a non-empty list."""</span>
+  <span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+  <span class="n">q</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="mf">100.0</span><span class="p">)</span>
+  <span class="c1"># Nearest rank ceil(q / 100 * n), in arithmetic that avoids float rounding.</span>
+  <span class="n">rank</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">q</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">ordered</span><span class="p">)</span> <span class="o">+</span> <span class="mi">99</span><span class="p">)</span> <span class="o">//</span> <span class="mi">100</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">ordered</span><span class="p">[</span><span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">rank</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">ordered</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)]</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_Interval</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""One sampling interval in the estimator's trailing window."""</span>
+  <span class="n">end_ts</span><span class="p">:</span> <span class="nb">float</span>
+  <span class="n">completed</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Requests completed during the interval.</span>
+  <span class="n">running</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Requests in flight at the end of the interval.</span>
+  <span class="n">secs</span><span class="p">:</span> <span class="nb">float</span>  <span class="c1"># Length of the interval.</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_CompletionRateCapacityEstimator</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Estimates how many requests a worker can handle.</span>
+
+<span class="sd">  Feed it periodic samples of a model server's completed-requests counter and</span>
+<span class="sd">  in-flight gauge through :meth:`update`. Each sample closes an interval, and</span>
+<span class="sd">  ``aggregation`` picks how the intervals become an estimate. Every mode</span>
+<span class="sd">  returns ``max(min_value, value * multiplier)``. This class does no I/O.</span>
+
+<span class="sd">  ``'concurrency'`` (the default) computes, over a trailing ``window_secs``</span>
+<span class="sd">  window::</span>
+
+<span class="sd">      mu          = sum(completed) / sum(running * secs)</span>
+<span class="sd">      running_ref = percentile(running, running_percentile)</span>
+<span class="sd">      value       = mu * running_ref</span>
+
+<span class="sd">  ``mu`` is the throughput of one in-flight slot (roughly ``1 / latency``),</span>
+<span class="sd">  computed as a ratio of windowed sums so discrete completions don't make it</span>
+<span class="sd">  jumpy. ``running_ref`` is the concurrency the worker typically sustains; the</span>
+<span class="sd">  p90 rather than the max avoids latching onto rare backlog spikes. Their</span>
+<span class="sd">  product is the worker's sustained throughput.</span>
+
+<span class="sd">  Normalizing by concurrency keeps the estimate steady when load changes: right</span>
+<span class="sd">  after a scaling event, when the runner rebalances work and a worker is</span>
+<span class="sd">  briefly starved, its raw completion rate collapses, but ``mu`` and</span>
+<span class="sd">  ``running_ref`` hold, so the estimate does not crater and trigger a downscale</span>
+<span class="sd">  spiral. This mode suits servers whose requests take long enough to be seen</span>
+<span class="sd">  in flight by periodic sampling, such as LLM servers with latencies of a</span>
+<span class="sd">  second or more; for millisecond latencies the gauge almost always reads 0.</span>
+
+<span class="sd">  The other modes use the raw completion rate and ignore concurrency, so</span>
+<span class="sd">  they also work for millisecond-latency servers:</span>
+
+<span class="sd">  * ``'window_mean'``: completions per second over the trailing window. Drops</span>
+<span class="sd">    when a worker is starved.</span>
+<span class="sd">  * ``'window_max'``: the highest single-interval completion rate in the</span>
+<span class="sd">    trailing window.</span>
+<span class="sd">  * ``'lifetime_max'``: the highest single-interval completion rate seen since</span>
+<span class="sd">    the estimator was created. Never decays.</span>
+
+<span class="sd">  Single-interval rates are noisy when requests take seconds, since a few</span>
+<span class="sd">  completions can land in one interval; the max modes latch onto such bursts.</span>
+
+<span class="sd">  In every mode, intervals with no completions and nothing in flight are</span>
+<span class="sd">  skipped, so idle periods don't drag the estimate down. While requests are in</span>
+<span class="sd">  flight but none has completed within the window, there is no estimate either</span>
+<span class="sd">  (except in ``'lifetime_max'`` mode once a peak has been seen).</span>
+
+<span class="sd">  Units: every mode is in requests per second. The runner reads the published</span>
+<span class="sd">  value as how many requests one worker can handle, so each worker is sized</span>
+<span class="sd">  for about one second of its sustained throughput; ``multiplier`` scales</span>
+<span class="sd">  that, e.g. 2.0 sizes each worker for two seconds' worth of requests.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    multiplier: Dimensionless factor on the estimate; larger means fewer</span>
+<span class="sd">      workers.</span>
+<span class="sd">    min_value: Floor of the estimate.</span>
+<span class="sd">    window_secs: Trailing window; 0 keeps every interval. ``'lifetime_max'``</span>
+<span class="sd">      uses it only to count completions for ``min_requests``.</span>
+<span class="sd">    running_percentile: Percentile of in-flight concurrency used as</span>
+<span class="sd">      ``running_ref``; ``'concurrency'`` mode only.</span>
+<span class="sd">    min_requests: Completions a newly started worker needs before it reports,</span>
+<span class="sd">      unless ``warmup_timeout_secs`` passes first.</span>
+<span class="sd">    warmup_timeout_secs: Longest time after a worker first sees work that it</span>
+<span class="sd">      waits for ``min_requests``.</span>
+<span class="sd">    aggregation: ``'concurrency'``, ``'window_mean'``, ``'window_max'`` or</span>
+<span class="sd">      ``'lifetime_max'``.</span>
+
+<span class="sd">  Raises:</span>
+<span class="sd">    ValueError: if ``aggregation`` is not one of the above.</span>
+<span class="sd">  """</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">multiplier</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_MULTIPLIER</span><span class="p">,</span>
+      <span class="n">min_value</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+      <span class="n">window_secs</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_SIGNAL_WINDOW_SECS</span><span class="p">,</span>
+      <span class="n">running_percentile</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_RUNNING_PERCENTILE</span><span class="p">,</span>
+      <span class="n">min_requests</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_MIN_REQUESTS</span><span class="p">,</span>
+      <span class="n">warmup_timeout_secs</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_WARMUP_TIMEOUT_SECS</span><span class="p">,</span>
+      <span class="n">aggregation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">CONCURRENCY</span><span class="p">,</span>
+  <span class="p">):</span>
+    <span class="k">if</span> <span class="n">aggregation</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_AGGREGATIONS</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'Unknown aggregation </span><span class="si">{</span><span class="n">aggregation</span><span class="si">!r}</span><span class="s1">; expected one of '</span>
+          <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_AGGREGATIONS</span><span class="p">)</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span> <span class="o">=</span> <span class="n">aggregation</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_multiplier</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">multiplier</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_min_value</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">min_value</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_window_secs</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">window_secs</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_running_percentile</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">running_percentile</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">),</span> <span class="mf">100.0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_min_requests</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">min_requests</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_warmup_timeout_secs</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">warmup_timeout_secs</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_last_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_first_active_ts</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Interval</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_peak_rate</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># Highest single-interval rate, for lifetime_max.</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">completed_total</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+      <span class="n">running</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+      <span class="n">now</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Records one sample and returns the current estimate.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">      completed_total: Current value of the completed-requests counter.</span>
+<span class="sd">      running: Current number of in-flight requests.</span>
+<span class="sd">      now: Sample timestamp in seconds; defaults to ``time.monotonic()``.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">      The capacity estimate, or ``None`` when there is not enough data (first</span>
+<span class="sd">      sample, counter reset, idle window or warmup); the caller should then</span>
+<span class="sd">      keep its previous value.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">now</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
+    <span class="n">prev_count</span><span class="p">,</span> <span class="n">prev_ts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_count</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_last_count</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_last_ts</span> <span class="o">=</span> <span class="n">completed_total</span><span class="p">,</span> <span class="n">now</span>
+    <span class="k">if</span> <span class="n">prev_count</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">prev_ts</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># The first sample only sets the baseline.</span>
+    <span class="n">secs</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="n">prev_ts</span>
+    <span class="n">completed</span> <span class="o">=</span> <span class="n">completed_total</span> <span class="o">-</span> <span class="n">prev_count</span>
+    <span class="k">if</span> <span class="n">secs</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">completed</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">running</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># Clock skew, counter reset (server restart) or bad gauge.</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_window_secs</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="n">cutoff</span> <span class="o">=</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_window_secs</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">end_ts</span> <span class="o">&gt;=</span> <span class="n">cutoff</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">completed</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">running</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="c1"># Skip fully idle intervals so idle periods don't drag the estimate down.</span>
+      <span class="k">return</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+        <span class="n">_Interval</span><span class="p">(</span><span class="n">now</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">completed</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">running</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">secs</span><span class="p">)))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_peak_rate</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_peak_rate</span><span class="p">,</span> <span class="n">completed</span> <span class="o">/</span> <span class="n">secs</span><span class="p">)</span>
+
+    <span class="n">total_completed</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">completed</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">)</span>
+    <span class="n">slot_secs</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">running</span> <span class="o">*</span> <span class="n">s</span><span class="o">.</span><span class="n">secs</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span> <span class="o">==</span> <span class="n">CONCURRENCY</span> <span class="ow">and</span> <span class="n">slot_secs</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+      <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># Nothing was in flight during the window.</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_first_active_ts</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_first_active_ts</span> <span class="o">=</span> <span class="n">prev_ts</span>
+    <span class="k">if</span> <span class="n">total_completed</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span> <span class="o">==</span> <span class="n">LIFETIME_MAX</span> <span class="ow">and</span>
+                                     <span class="bp">self</span><span class="o">.</span><span class="n">_peak_rate</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+      <span class="c1"># Requests are in flight but none has completed in the window yet, e.g.</span>
+      <span class="c1"># slow first requests or the first poll after an idle period. That says</span>
+      <span class="c1"># nothing about capacity, so keep the previous value instead of</span>
+      <span class="c1"># reporting the floor.</span>
+      <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">total_completed</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_min_requests</span> <span class="ow">and</span>
+        <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">_first_active_ts</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_warmup_timeout_secs</span><span class="p">):</span>
+      <span class="c1"># Wait until a new worker is calibrated, so it doesn't briefly report</span>
+      <span class="c1"># the floor value for the whole job.</span>
+      <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span> <span class="o">==</span> <span class="n">WINDOW_MEAN</span><span class="p">:</span>
+      <span class="n">value</span> <span class="o">=</span> <span class="n">total_completed</span> <span class="o">/</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">secs</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span> <span class="o">==</span> <span class="n">WINDOW_MAX</span><span class="p">:</span>
+      <span class="n">value</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">completed</span> <span class="o">/</span> <span class="n">s</span><span class="o">.</span><span class="n">secs</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">_aggregation</span> <span class="o">==</span> <span class="n">LIFETIME_MAX</span><span class="p">:</span>
+      <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_peak_rate</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">mu</span> <span class="o">=</span> <span class="n">total_completed</span> <span class="o">/</span> <span class="n">slot_secs</span>
+      <span class="n">running_ref</span> <span class="o">=</span> <span class="n">_nearest_rank_percentile</span><span class="p">(</span>
+          <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">running</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_samples</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">running</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">],</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">_running_percentile</span><span class="p">)</span>
+      <span class="n">value</span> <span class="o">=</span> <span class="n">mu</span> <span class="o">*</span> <span class="n">running_ref</span>
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_min_value</span><span class="p">),</span> <span class="n">value</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">_multiplier</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="AutoscalingMetricConfig">
+<a class="viewcode-back" href="../../../../apache_beam.ml.inference.autoscaling_metrics.html#apache_beam.ml.inference.autoscaling_metrics.AutoscalingMetricConfig">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">AutoscalingMetricConfig</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""User-facing knobs for the capacity-based autoscaling signal.</span>
+
+<span class="sd">  Model handlers that publish the signal take an instance, typically as an</span>
+<span class="sd">  ``autoscaling_config`` argument; leave it unset for the defaults.</span>
+
+<span class="sd">  Attributes:</span>
+<span class="sd">    poll_interval_secs: How often to read the server and publish.</span>
+<span class="sd">    multiplier: Factor on the capacity estimate; larger means fewer workers,</span>
+<span class="sd">      smaller scales out more aggressively.</span>
+<span class="sd">    signal_window_secs: Trailing window of the capacity estimate.</span>
+<span class="sd">    min_requests: Completions a newly started worker needs before it</span>
+<span class="sd">      publishes, unless ``warmup_timeout_secs`` passes first.</span>
+<span class="sd">    warmup_timeout_secs: Longest time a new worker waits for ``min_requests``.</span>
+<span class="sd">    aggregation: How the estimate, in requests per second, is computed:</span>
+
+<span class="sd">      * ``'concurrency'`` (default): per-slot throughput over the window times</span>
+<span class="sd">        the p90 in-flight concurrency. Holds steady when a worker is briefly</span>
+<span class="sd">        starved; suits servers with request latencies of a second or more.</span>
+<span class="sd">      * ``'window_mean'``: completions per second over the window.</span>
+<span class="sd">      * ``'window_max'``: the highest single-interval completion rate in the</span>
+<span class="sd">        window.</span>
+<span class="sd">      * ``'lifetime_max'``: the highest single-interval completion rate seen</span>
+<span class="sd">        so far; never decays.</span>
+<span class="sd">    load_signal_fn: Optional replacement for the built-in estimate: given the</span>
+<span class="sd">      server's metrics port, returns the capacity directly.</span>
+<span class="sd">    tag: Optional metric tag override. Leave unset so the RunInference model</span>
+<span class="sd">      identifier is used, which is what the runner looks up and which stays</span>
+<span class="sd">      stable across model updates. Only set it if you pass the same value as</span>
+<span class="sd">      ``RunInference(model_identifier=...)``.</span>
+<span class="sd">  """</span>
+  <span class="n">poll_interval_secs</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_POLL_INTERVAL_SECS</span>
+  <span class="n">multiplier</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_MULTIPLIER</span>
+  <span class="n">signal_window_secs</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_SIGNAL_WINDOW_SECS</span>
+  <span class="n">min_requests</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_MIN_REQUESTS</span>
+  <span class="n">warmup_timeout_secs</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_WARMUP_TIMEOUT_SECS</span>
+  <span class="n">aggregation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">CONCURRENCY</span>
+  <span class="n">load_signal_fn</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">int</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]]]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">tag</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="PrometheusNumLoadedModelsPublisher">
+<a class="viewcode-back" href="../../../../apache_beam.ml.inference.autoscaling_metrics.html#apache_beam.ml.inference.autoscaling_metrics.PrometheusNumLoadedModelsPublisher">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PrometheusNumLoadedModelsPublisher</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Publishes a Prometheus model server's capacity for autoscaling.</span>
+
+<span class="sd">  The capacity is published as ``num_loaded_models_&lt;tag&gt;``.</span>
+
+<span class="sd">  The server must meet the requirements in the module docstring: a Prometheus</span>
+<span class="sd">  text-format ``/metrics`` endpoint on ``localhost`` exporting a</span>
+<span class="sd">  completed-requests counter and an in-flight gauge.</span>
+
+<span class="sd">  Every ``poll_interval_secs`` a daemon thread reads that endpoint, feeds the</span>
+<span class="sd">  two metrics to a</span>
+<span class="sd">  capacity estimator, and writes the estimate, rounded</span>
+<span class="sd">  to an int, to the process-wide distribution the runner reads. If</span>
+<span class="sd">  ``config.load_signal_fn`` is set, it replaces the scrape and the estimate.</span>
+
+<span class="sd">  A poll is skipped, leaving the last published value in place, while the</span>
+<span class="sd">  server is down, when the scrape fails, or while the estimator has no</span>
+<span class="sd">  estimate yet. The publisher never injects a 0 of its own, on start, on stop</span>
+<span class="sd">  or on a skipped poll: a 0 tells the runner the worker has no capacity and can</span>
+<span class="sd">  trigger a spurious downscale. Only one publisher per metric name is active in</span>
+<span class="sd">  a process; starting a new one (e.g. after a model reload) stops the previous</span>
+<span class="sd">  one.</span>
+
+<span class="sd">  The metric tag is ``config.tag`` if set; else ``model_identifier``, used</span>
+<span class="sd">  verbatim because it must equal the identifier RunInference annotates the</span>
+<span class="sd">  step with (see ``ModelHandler.set_model_identifier``); else ``model_name``</span>
+<span class="sd">  with characters outside ``[A-Za-z0-9_]`` replaced by ``_``, for handlers</span>
+<span class="sd">  used outside RunInference.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    metrics_port_fn: Returns the port serving ``/metrics`` while the server is</span>
+<span class="sd">      up, or ``None`` while it is not.</span>
+<span class="sd">    completed_metric: Name of the server's counter of completed requests, e.g.</span>
+<span class="sd">      ``vllm:request_success_total``.</span>
+<span class="sd">    running_metric: Name of the server's gauge of in-flight requests, e.g.</span>
+<span class="sd">      ``vllm:num_requests_running``.</span>
+<span class="sd">    model_identifier: The identifier RunInference reported through</span>
+<span class="sd">      ``ModelHandler.set_model_identifier``, or ``None`` outside RunInference.</span>
+<span class="sd">    model_name: Fallback for the metric tag outside RunInference.</span>
+<span class="sd">    config: Knobs; ``None`` uses the defaults.</span>
+<span class="sd">    label_filter: Optional labels a sample must have to be counted, e.g. to</span>
+<span class="sd">      select one model on a multi-model server.</span>
+
+<span class="sd">  Raises:</span>
+<span class="sd">    ValueError: if no metric tag can be derived.</span>
+<span class="sd">  """</span>
+  <span class="c1"># The publisher owning each metric name in this process, so a reloaded</span>
+  <span class="c1"># model's publisher can supersede the stale one.</span>
+  <span class="n">_active</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s1">'PrometheusNumLoadedModelsPublisher'</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="n">_active_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="o">*</span><span class="p">,</span>
+      <span class="n">metrics_port_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]],</span>
+      <span class="n">completed_metric</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+      <span class="n">running_metric</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+      <span class="n">model_identifier</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+      <span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">''</span><span class="p">,</span>
+      <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">AutoscalingMetricConfig</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+      <span class="n">label_filter</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="p">):</span>
+    <span class="n">config</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="n">AutoscalingMetricConfig</span><span class="p">()</span>
+    <span class="n">tag</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">tag</span> <span class="ow">or</span> <span class="n">model_identifier</span> <span class="ow">or</span> <span class="n">_sanitize_metric_tag</span><span class="p">(</span><span class="n">model_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tag</span><span class="p">:</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+          <span class="s1">'Cannot derive a num_loaded_models tag: pass a model_identifier, a '</span>
+          <span class="s1">'model_name, or set AutoscalingMetricConfig.tag.'</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span> <span class="o">=</span> <span class="n">NUM_LOADED_MODELS_METRIC_PREFIX</span> <span class="o">+</span> <span class="n">tag</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_metrics_port_fn</span> <span class="o">=</span> <span class="n">metrics_port_fn</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_completed_metric</span> <span class="o">=</span> <span class="n">completed_metric</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_running_metric</span> <span class="o">=</span> <span class="n">running_metric</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_label_filter</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">label_filter</span><span class="p">)</span> <span class="k">if</span> <span class="n">label_filter</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_load_signal_fn</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">load_signal_fn</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_poll_interval_secs</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">poll_interval_secs</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_estimator</span> <span class="o">=</span> <span class="n">_CompletionRateCapacityEstimator</span><span class="p">(</span>
+        <span class="n">multiplier</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">multiplier</span><span class="p">,</span>
+        <span class="n">window_secs</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">signal_window_secs</span><span class="p">,</span>
+        <span class="n">min_requests</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">min_requests</span><span class="p">,</span>
+        <span class="n">warmup_timeout_secs</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">warmup_timeout_secs</span><span class="p">,</span>
+        <span class="n">aggregation</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">aggregation</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="PrometheusNumLoadedModelsPublisher.start">
+<a class="viewcode-back" href="../../../../apache_beam.ml.inference.autoscaling_metrics.html#apache_beam.ml.inference.autoscaling_metrics.PrometheusNumLoadedModelsPublisher.start">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Starts the background polling thread.</span>
+
+<span class="sd">    The metric stays absent until the first sample is published. Does nothing</span>
+<span class="sd">    if already started or once stopped, so a superseded publisher can't take</span>
+<span class="sd">    its metric back from the newer one; create a new publisher instead.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+      <span class="k">return</span>
+    <span class="k">with</span> <span class="n">PrometheusNumLoadedModelsPublisher</span><span class="o">.</span><span class="n">_active_lock</span><span class="p">:</span>
+      <span class="n">previous</span> <span class="o">=</span> <span class="n">PrometheusNumLoadedModelsPublisher</span><span class="o">.</span><span class="n">_active</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">)</span>
+      <span class="n">PrometheusNumLoadedModelsPublisher</span><span class="o">.</span><span class="n">_active</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span>
+    <span class="k">if</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">previous</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">self</span><span class="p">:</span>
+      <span class="n">logging</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+          <span class="s1">'Replacing the active publisher for </span><span class="si">%s</span><span class="s1"> (model reload or server '</span>
+          <span class="s1">'restart).'</span><span class="p">,</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">)</span>
+      <span class="n">previous</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+        <span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_run</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'num-loaded-models-publisher'</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="PrometheusNumLoadedModelsPublisher.stop">
+<a class="viewcode-back" href="../../../../apache_beam.ml.inference.autoscaling_metrics.html#apache_beam.ml.inference.autoscaling_metrics.PrometheusNumLoadedModelsPublisher.stop">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">stop</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Stops polling.</span>
+
+<span class="sd">    Publishes no final 0: when a worker is drained during a downscale, a 0</span>
+<span class="sd">    would shrink the pool's total capacity and could drive a feedback loop of</span>
+<span class="sd">    further downscales. The drained worker's value ages out instead.</span>
+<span class="sd">    """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">set</span><span class="p">()</span>
+    <span class="k">with</span> <span class="n">PrometheusNumLoadedModelsPublisher</span><span class="o">.</span><span class="n">_active_lock</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">PrometheusNumLoadedModelsPublisher</span><span class="o">.</span><span class="n">_active</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">)</span> <span class="ow">is</span> <span class="bp">self</span><span class="p">:</span>
+        <span class="k">del</span> <span class="n">PrometheusNumLoadedModelsPublisher</span><span class="o">.</span><span class="n">_active</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">]</span>
+    <span class="n">thread</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span>
+    <span class="k">if</span> <span class="n">thread</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="n">thread</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_poll_interval_secs</span> <span class="o">+</span> <span class="mi">5</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">while</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">is_set</span><span class="p">():</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="n">capacity</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_capacity</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">capacity</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">_publish</span><span class="p">(</span><span class="n">capacity</span><span class="p">)</span>
+      <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-except</span>
+        <span class="n">logging</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span>
+            <span class="s1">'Failed to publish autoscaling metric </span><span class="si">%s</span><span class="s1">; will retry.'</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_stop_event</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_poll_interval_secs</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_read_capacity</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Reads the server once; returns its capacity, or None to skip."""</span>
+    <span class="n">port</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_metrics_port_fn</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">port</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="k">return</span> <span class="kc">None</span>  <span class="c1"># The server is not up.</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_signal_fn</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_signal_fn</span><span class="p">(</span><span class="n">port</span><span class="p">)</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">_scrape_prometheus_metrics</span><span class="p">(</span><span class="n">port</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">text</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">completed</span> <span class="o">=</span> <span class="n">_parse_prometheus_metric</span><span class="p">(</span>
+        <span class="n">text</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_completed_metric</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_label_filter</span><span class="p">)</span>
+    <span class="n">running</span> <span class="o">=</span> <span class="n">_parse_prometheus_metric</span><span class="p">(</span>
+        <span class="n">text</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_running_metric</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_label_filter</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">completed</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">running</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_estimator</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">completed</span><span class="p">,</span> <span class="n">running</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">published</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+    <span class="c1"># The SDK harness reports process-wide distributions without resetting</span>
+    <span class="c1"># them, and Dataflow reads their cumulative mean (sum / count). Keeping the</span>
+    <span class="c1"># cell at (sum=published, count=1) makes the runner see the latest value</span>
+    <span class="c1"># rather than an average since worker start. The harness reads the cell</span>
+    <span class="c1"># from another thread, so replace the data in one step with reset_to():</span>
+    <span class="c1"># reset() then update() would briefly expose an empty cell (count=0).</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">MetricsEnvironment</span><span class="o">.</span><span class="n">process_wide_container</span><span class="p">()</span><span class="o">.</span><span class="n">get_distribution</span><span class="p">(</span>
+        <span class="n">MetricName</span><span class="p">(</span><span class="n">MODEL_MANAGER_METRICS_NAMESPACE</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_metric_name</span><span class="p">))</span>
+    <span class="n">current</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">get_cumulative</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">current</span><span class="o">.</span><span class="n">count</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">current</span><span class="o">.</span><span class="n">sum</span> <span class="o">!=</span> <span class="n">published</span><span class="p">:</span>
+      <span class="n">cell</span><span class="o">.</span><span class="n">reset_to</span><span class="p">(</span><span class="n">published</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright %Y, Apache Beam.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

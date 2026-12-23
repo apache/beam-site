@@ -1,0 +1,470 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apache_beam.ml.inference.utils &mdash; Apache Beam 2.79.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=409b9679"></script>
+      <script src="../../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            Apache Beam
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.cli.html">apache_beam.cli package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.coders.html">apache_beam.coders package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.dataframe.html">apache_beam.dataframe package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.io.html">apache_beam.io package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.metrics.html">apache_beam.metrics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.ml.html">apache_beam.ml package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.options.html">apache_beam.options package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.portability.html">apache_beam.portability package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.runners.html">apache_beam.runners package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.testing.html">apache_beam.testing package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.transforms.html">apache_beam.transforms package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.typehints.html">apache_beam.typehints package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.utils.html">apache_beam.utils package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.yaml.html">apache_beam.yaml package</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.error.html">apache_beam.error module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.pipeline.html">apache_beam.pipeline module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../apache_beam.pvalue.html">apache_beam.pvalue module</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">Apache Beam</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">apache_beam.ml.inference.utils</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apache_beam.ml.inference.utils</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1"># Licensed to the Apache Software Foundation (ASF) under one or more</span>
+<span class="c1"># contributor license agreements.  See the NOTICE file distributed with</span>
+<span class="c1"># this work for additional information regarding copyright ownership.</span>
+<span class="c1"># The ASF licenses this file to You under the Apache License, Version 2.0</span>
+<span class="c1"># (the "License"); you may not use this file except in compliance with</span>
+<span class="c1"># the License.  You may obtain a copy of the License at</span>
+<span class="c1">#</span>
+<span class="c1">#    http://www.apache.org/licenses/LICENSE-2.0</span>
+<span class="c1">#</span>
+<span class="c1"># Unless required by applicable law or agreed to in writing, software</span>
+<span class="c1"># distributed under the License is distributed on an "AS IS" BASIS,</span>
+<span class="c1"># WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span class="c1"># See the License for the specific language governing permissions and</span>
+<span class="c1"># limitations under the License.</span>
+<span class="c1">#</span>
+<span class="c1"># pytype: skip-file</span>
+
+<span class="sd">"""</span>
+<span class="sd">Util/helper functions used in apache_beam.ml.inference.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">apache_beam</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">beam</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.coders</span><span class="w"> </span><span class="kn">import</span> <span class="n">FloatCoder</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.fileio</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyMatchTreatment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.fileio</span><span class="w"> </span><span class="kn">import</span> <span class="n">MatchContinuously</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.filesystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileMetadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.ml.inference.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelMetadata</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.ml.inference.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">PredictionResult</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">trigger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.transforms</span><span class="w"> </span><span class="kn">import</span> <span class="n">window</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.transforms.userstate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadModifyWriteStateSpec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.utils.secret</span><span class="w"> </span><span class="kn">import</span> <span class="n">GcpSecret</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.utils.secret</span><span class="w"> </span><span class="kn">import</span> <span class="n">Secret</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.utils.timestamp</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAX_TIMESTAMP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.utils.timestamp</span><span class="w"> </span><span class="kn">import</span> <span class="n">Timestamp</span>
+
+<span class="c1"># Beam keeps DoFn state per key. Keying each file by its own path gives every</span>
+<span class="c1"># path a fresh timestamp and never compares models with each other, so every</span>
+<span class="c1"># watched file is keyed the same way.</span>
+<span class="n">_GLOBAL_MODEL_KEY</span> <span class="o">=</span> <span class="s1">'WatchFilePattern'</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_convert_to_result</span><span class="p">(</span>
+    <span class="n">batch</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">,</span>
+    <span class="n">predictions</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Iterable</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">]],</span>
+    <span class="n">model_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">PredictionResult</span><span class="p">]:</span>
+  <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">predictions</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+    <span class="c1"># Go from one dictionary of type: {key_type1: Iterable&lt;val_type1&gt;,</span>
+    <span class="c1"># key_type2: Iterable&lt;val_type2&gt;, ...} where each Iterable is of</span>
+    <span class="c1"># length batch_size, to a list of dictionaries:</span>
+    <span class="c1"># [{key_type1: value_type1, key_type2: value_type2}]</span>
+    <span class="n">predictions_per_tensor</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">predictions</span><span class="o">.</span><span class="n">keys</span><span class="p">(),</span> <span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">predictions</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="p">]</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">PredictionResult</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">model_id</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">predictions_per_tensor</span><span class="p">)</span>
+    <span class="p">]</span>
+  <span class="k">else</span><span class="p">:</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">PredictionResult</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">model_id</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">predictions</span><span class="p">)</span>
+    <span class="p">]</span>
+  <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Expected one prediction per input, but got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span><span class="si">}</span><span class="s1"> for a '</span>
+        <span class="sa">f</span><span class="s1">'batch of size </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">results</span>
+
+
+<span class="c1"># The resource name of a Google Cloud Secret Manager secret, optionally</span>
+<span class="c1"># followed by a version.</span>
+<span class="n">_GCP_SECRET_RESOURCE_NAME_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s1">'^projects/[^/]+/secrets/[^/]+(?P&lt;version&gt;/versions/[^/]+)?$'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_secret</span><span class="p">(</span><span class="n">secret</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Secret</span><span class="p">],</span> <span class="n">param_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Secret</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Returns the Secret that a secret parameter, e.g. for an API key, refers</span>
+<span class="sd">  to.</span>
+
+<span class="sd">  The value of the secret is not fetched. Call ``get_str()`` or</span>
+<span class="sd">  ``get_bytes()`` on the returned Secret for that, for example on the workers</span>
+<span class="sd">  when the pipeline is executed, so that the value is not stored in the</span>
+<span class="sd">  pipeline.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    secret: a Secret, or a string that refers to a secret. The string can be</span>
+<span class="sd">      the resource name of a Google Cloud Secret Manager secret version, such</span>
+<span class="sd">      as 'projects/&lt;project&gt;/secrets/&lt;secret&gt;/versions/&lt;version&gt;', or of a</span>
+<span class="sd">      secret, such as 'projects/&lt;project&gt;/secrets/&lt;secret&gt;', in which case the</span>
+<span class="sd">      latest version of the secret is used. It can also be a Beam secret</span>
+<span class="sd">      string, as parsed by ``Secret.parse_secret_option``, such as</span>
+<span class="sd">      'type:GcpSecret;version_name:&lt;secret version resource name&gt;'.</span>
+<span class="sd">    param_name: the name of the parameter, used in error messages.</span>
+
+<span class="sd">  Returns:</span>
+<span class="sd">    The Secret.</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">secret</span><span class="p">,</span> <span class="n">Secret</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">secret</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">secret</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">param_name</span><span class="si">}</span><span class="s1"> must be a str or a Secret, but was '</span>
+        <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">secret</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
+  <span class="n">spec</span> <span class="o">=</span> <span class="n">secret</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+  <span class="n">match</span> <span class="o">=</span> <span class="n">_GCP_SECRET_RESOURCE_NAME_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s1">'version'</span><span class="p">):</span>
+      <span class="n">spec</span> <span class="o">+=</span> <span class="s1">'/versions/latest'</span>
+    <span class="k">return</span> <span class="n">GcpSecret</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
+  <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">param</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'type:'</span><span class="p">)</span> <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">spec</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">';'</span><span class="p">)):</span>
+    <span class="k">return</span> <span class="n">Secret</span><span class="o">.</span><span class="n">parse_secret_option</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
+  <span class="c1"># The value is not included in the error message, in case it is the secret</span>
+  <span class="c1"># value itself.</span>
+  <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+      <span class="sa">f</span><span class="s1">'Invalid </span><span class="si">{</span><span class="n">param_name</span><span class="si">}</span><span class="s1">. Expected the resource name of a Google Cloud '</span>
+      <span class="s1">'Secret Manager secret version, such as '</span>
+      <span class="s2">"'projects/&lt;project&gt;/secrets/&lt;secret&gt;/versions/&lt;version&gt;', or of a "</span>
+      <span class="s2">"secret, such as 'projects/&lt;project&gt;/secrets/&lt;secret&gt;', to use its "</span>
+      <span class="s1">'latest version. A Beam secret string, such as '</span>
+      <span class="s2">"'type:GcpSecret;version_name:&lt;secret version resource name&gt;', is also "</span>
+      <span class="sa">f</span><span class="s1">'accepted. Note that </span><span class="si">{</span><span class="n">param_name</span><span class="si">}</span><span class="s1"> refers to the secret that contains '</span>
+      <span class="s1">'the value, rather than being the value itself.'</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_seconds</span><span class="p">(</span><span class="n">timestamp</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+  <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pipeline_start_seconds</span><span class="p">(</span>
+    <span class="n">start_timestamp</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">float</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Seconds since the epoch for the pipeline construction time.</span>
+
+<span class="sd">  ``None`` means the time at which the transform is constructed on the machine</span>
+<span class="sd">  that submits the job. The result is stored on the DoFn and serialized with</span>
+<span class="sd">  the pipeline. Workers must not call ``Timestamp.now()`` themselves: that is</span>
+<span class="sd">  when the worker imports this module, which can be minutes later.</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="n">start_timestamp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">start_timestamp</span> <span class="o">=</span> <span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+  <span class="k">return</span> <span class="n">_as_seconds</span><span class="p">(</span><span class="n">start_timestamp</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_newer</span><span class="p">(</span>
+    <span class="n">candidate</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">FileMetadata</span><span class="p">],</span>
+    <span class="n">incumbent</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">FileMetadata</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""Return true when candidate should replace incumbent as the latest file.</span>
+
+<span class="sd">  The newest modification time wins. Equal timestamps are broken by path so</span>
+<span class="sd">  the choice is the same no matter which order the files are merged in.</span>
+<span class="sd">  """</span>
+  <span class="k">if</span> <span class="n">candidate</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">return</span> <span class="kc">False</span>
+  <span class="k">if</span> <span class="n">incumbent</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">return</span> <span class="kc">True</span>
+  <span class="n">candidate_ts</span> <span class="o">=</span> <span class="n">_as_seconds</span><span class="p">(</span><span class="n">candidate</span><span class="o">.</span><span class="n">last_updated_in_seconds</span><span class="p">)</span>
+  <span class="n">incumbent_ts</span> <span class="o">=</span> <span class="n">_as_seconds</span><span class="p">(</span><span class="n">incumbent</span><span class="o">.</span><span class="n">last_updated_in_seconds</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">candidate_ts</span> <span class="o">!=</span> <span class="n">incumbent_ts</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">candidate_ts</span> <span class="o">&gt;</span> <span class="n">incumbent_ts</span>
+  <span class="k">return</span> <span class="n">candidate</span><span class="o">.</span><span class="n">path</span> <span class="o">&gt;</span> <span class="n">incumbent</span><span class="o">.</span><span class="n">path</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_with_global_key</span><span class="p">(</span><span class="n">metadata</span><span class="p">:</span> <span class="n">FileMetadata</span><span class="p">):</span>
+  <span class="k">return</span> <span class="n">_GLOBAL_MODEL_KEY</span><span class="p">,</span> <span class="n">metadata</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_model_metadata</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ModelMetadata</span><span class="p">:</span>
+  <span class="n">model_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">path</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="k">return</span> <span class="n">ModelMetadata</span><span class="p">(</span><span class="n">model_id</span><span class="o">=</span><span class="n">path</span><span class="p">,</span> <span class="n">model_name</span><span class="o">=</span><span class="n">model_name</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_LatestFileCombineFn</span><span class="p">(</span><span class="n">beam</span><span class="o">.</span><span class="n">CombineFn</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Selects the FileMetadata with the newest modification time.</span>
+
+<span class="sd">  Internal only; no backwards compatibility.</span>
+<span class="sd">  """</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">create_accumulator</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">add_input</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">accumulator</span><span class="p">,</span> <span class="n">element</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">_is_newer</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">accumulator</span><span class="p">):</span>
+      <span class="k">return</span> <span class="n">element</span>
+    <span class="k">return</span> <span class="n">accumulator</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">merge_accumulators</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">accumulators</span><span class="p">):</span>
+    <span class="n">merged</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">accumulator</span> <span class="ow">in</span> <span class="n">accumulators</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">_is_newer</span><span class="p">(</span><span class="n">accumulator</span><span class="p">,</span> <span class="n">merged</span><span class="p">):</span>
+        <span class="n">merged</span> <span class="o">=</span> <span class="n">accumulator</span>
+    <span class="k">return</span> <span class="n">merged</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">extract_output</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">accumulator</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">accumulator</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_EmitLatestModel</span><span class="p">(</span><span class="n">beam</span><span class="o">.</span><span class="n">DoFn</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Emits a model only when it is newer than every model seen so far.</span>
+
+<span class="sd">  Internal only; no backwards compatibility.</span>
+
+<span class="sd">  Input is ``(key, FileMetadata)`` and every file shares one key, so this</span>
+<span class="sd">  state is the newest timestamp across the whole watch, not per path. The</span>
+<span class="sd">  first time the newest file is at or before pipeline construction, one</span>
+<span class="sd">  ``ModelMetadata(model_id='')`` is emitted so a streaming side input is</span>
+<span class="sd">  available and ``RunInference`` uses the model configured on the handler.</span>
+<span class="sd">  A later file is emitted only when it is newer than that. Emitting at most</span>
+<span class="sd">  one value per pane keeps the output usable as a singleton side input.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    start_timestamp: Pipeline construction time. Defaults to the time this</span>
+<span class="sd">      DoFn is created. Stored on the instance so a worker uses the submitting</span>
+<span class="sd">      machine's time.</span>
+<span class="sd">  """</span>
+  <span class="n">LATEST_TS</span> <span class="o">=</span> <span class="n">ReadModifyWriteStateSpec</span><span class="p">(</span><span class="s1">'latest_ts'</span><span class="p">,</span> <span class="n">FloatCoder</span><span class="p">())</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_timestamp</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_start_ts</span> <span class="o">=</span> <span class="n">_pipeline_start_seconds</span><span class="p">(</span><span class="n">start_timestamp</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">element</span><span class="p">,</span> <span class="n">latest_ts</span><span class="o">=</span><span class="n">beam</span><span class="o">.</span><span class="n">DoFn</span><span class="o">.</span><span class="n">StateParam</span><span class="p">(</span><span class="n">LATEST_TS</span><span class="p">)):</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">file_metadata</span> <span class="o">=</span> <span class="n">element</span>
+    <span class="k">if</span> <span class="n">file_metadata</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="k">return</span>
+    <span class="n">new_ts</span> <span class="o">=</span> <span class="n">_as_seconds</span><span class="p">(</span><span class="n">file_metadata</span><span class="o">.</span><span class="n">last_updated_in_seconds</span><span class="p">)</span>
+    <span class="n">start_ts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_start_ts</span>
+    <span class="n">old_ts</span> <span class="o">=</span> <span class="n">latest_ts</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">old_ts</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">new_ts</span> <span class="o">&lt;=</span> <span class="n">start_ts</span><span class="p">:</span>
+      <span class="c1"># Remember that the configured model was published so a later poll of</span>
+      <span class="c1"># the same files does not publish it again.</span>
+      <span class="n">latest_ts</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">start_ts</span><span class="p">)</span>
+      <span class="k">yield</span> <span class="n">ModelMetadata</span><span class="p">(</span><span class="n">model_id</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">model_name</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span>
+      <span class="k">return</span>
+    <span class="k">if</span> <span class="n">old_ts</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="n">old_ts</span> <span class="o">=</span> <span class="n">start_ts</span>
+    <span class="k">if</span> <span class="n">new_ts</span> <span class="o">&lt;=</span> <span class="n">old_ts</span><span class="p">:</span>
+      <span class="k">return</span>
+    <span class="n">latest_ts</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">new_ts</span><span class="p">)</span>
+    <span class="k">yield</span> <span class="n">_model_metadata</span><span class="p">(</span><span class="n">file_metadata</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_SelectLatestModel</span><span class="p">(</span><span class="n">beam</span><span class="o">.</span><span class="n">PTransform</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Reduce watched files to singleton updates of the newest model.</span>
+
+<span class="sd">  Internal only; no backwards compatibility.</span>
+
+<span class="sd">  Args:</span>
+<span class="sd">    start_timestamp: Pipeline construction time forwarded to</span>
+<span class="sd">      ``_EmitLatestModel``. Defaults to the time this transform is created.</span>
+<span class="sd">  """</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start_timestamp</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_start_timestamp</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="k">if</span> <span class="n">start_timestamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">start_timestamp</span><span class="p">)</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">expand</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pcoll</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">PCollection</span><span class="p">[</span><span class="n">ModelMetadata</span><span class="p">]:</span>
+    <span class="c1"># Window first so one poll's files are reduced together. RunInference</span>
+    <span class="c1"># reads this output with AsSingleton, which rejects a pane that contains</span>
+    <span class="c1"># more than one model. The timestamp state above then drops a later file</span>
+    <span class="c1"># whose modification time is older than a model already emitted.</span>
+    <span class="c1"># The early processing-time trigger publishes streaming updates before the</span>
+    <span class="c1"># watermark reaches the end of the global window. The watermark trigger is</span>
+    <span class="c1"># what publishes the pane when a batch pipeline finishes; a processing-time</span>
+    <span class="c1"># trigger alone never fires there, so the side input would stay empty.</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pcoll</span>
+        <span class="o">|</span> <span class="s1">'AttachKey'</span> <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">Map</span><span class="p">(</span><span class="n">_with_global_key</span><span class="p">)</span>
+        <span class="o">|</span> <span class="s1">'ApplyGlobalWindow'</span> <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">WindowInto</span><span class="p">(</span>
+            <span class="n">window</span><span class="o">.</span><span class="n">GlobalWindows</span><span class="p">(),</span>
+            <span class="n">trigger</span><span class="o">=</span><span class="n">trigger</span><span class="o">.</span><span class="n">AfterWatermark</span><span class="p">(</span>
+                <span class="n">early</span><span class="o">=</span><span class="n">trigger</span><span class="o">.</span><span class="n">AfterProcessingTime</span><span class="p">(</span><span class="mi">1</span><span class="p">)),</span>
+            <span class="n">accumulation_mode</span><span class="o">=</span><span class="n">trigger</span><span class="o">.</span><span class="n">AccumulationMode</span><span class="o">.</span><span class="n">DISCARDING</span><span class="p">)</span>
+        <span class="o">|</span> <span class="s1">'LatestFilePerPane'</span> <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">CombinePerKey</span><span class="p">(</span><span class="n">_LatestFileCombineFn</span><span class="p">())</span>
+        <span class="o">|</span> <span class="s1">'EmitLatestModel'</span> <span class="o">&gt;&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">ParDo</span><span class="p">(</span>
+            <span class="n">_EmitLatestModel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_start_timestamp</span><span class="p">)))</span>
+
+
+<div class="viewcode-block" id="WatchFilePattern">
+<a class="viewcode-back" href="../../../../apache_beam.ml.inference.utils.html#apache_beam.ml.inference.utils.WatchFilePattern">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">WatchFilePattern</span><span class="p">(</span><span class="n">beam</span><span class="o">.</span><span class="n">PTransform</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">file_pattern</span><span class="p">,</span>
+      <span class="n">interval</span><span class="o">=</span><span class="mi">360</span><span class="p">,</span>
+      <span class="n">stop_timestamp</span><span class="o">=</span><span class="n">MAX_TIMESTAMP</span><span class="p">,</span>
+      <span class="n">start_timestamp</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">Timestamp</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Watches a directory for updates to files matching a given file pattern.</span>
+
+<span class="sd">    Emits the matching file with the newest modification time, one model per</span>
+<span class="sd">    pane, so the result can be read with</span>
+<span class="sd">    :class:`~apache_beam.pvalue.AsSingleton`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">      file_pattern: The file path to read from, as a local path or a GCS</span>
+<span class="sd">        ``gs://`` path. The path can contain glob characters (``*``, ``?``,</span>
+<span class="sd">        and ``[...]`` sets).</span>
+<span class="sd">      interval: Interval, in seconds, at which to check for files matching</span>
+<span class="sd">        ``file_pattern``.</span>
+<span class="sd">      stop_timestamp: Timestamp after which no more files will be checked.</span>
+<span class="sd">      start_timestamp: Time of pipeline construction. A file last modified at</span>
+<span class="sd">        or before this time is the model already configured on the handler.</span>
+<span class="sd">        Defaults to the time this transform is created. The value is saved on</span>
+<span class="sd">        the transform and sent with the job, so workers compare against this</span>
+<span class="sd">        time rather than the time they start.</span>
+
+<span class="sd">    **Note**:</span>
+
+<span class="sd">    1. Each model update must use a new filename. A path is emitted only once,</span>
+<span class="sd">       and ``RunInference`` reloads a model only when that path changes. To</span>
+<span class="sd">       roll back, upload the desired model under a new name whose modification</span>
+<span class="sd">       time is newer than the model currently in use. A copy that keeps an</span>
+<span class="sd">       older timestamp (for example ``cp -p``) is not selected. On GCS the</span>
+<span class="sd">       timestamp is the object upload time.</span>
+<span class="sd">    2. A poll may observe several matching files. Only the file with the</span>
+<span class="sd">       newest modification time is emitted.</span>
+<span class="sd">    3. At least one file matching ``file_pattern`` must exist before the</span>
+<span class="sd">       pipeline starts. Files whose modification time is at or before pipeline</span>
+<span class="sd">       construction produce a single ``ModelMetadata(model_id='')``, meaning</span>
+<span class="sd">       "use the model configured on the handler". That first value makes the</span>
+<span class="sd">       side input available; without it ``RunInference`` buffers its main</span>
+<span class="sd">       input until a newer file is uploaded.</span>
+<span class="sd">    4. This transform is supported in streaming mode.</span>
+<span class="sd">       ``MatchContinuously`` is an unbounded source, and running it in batch</span>
+<span class="sd">       mode can stall the pipeline or drop updates.</span>
+<span class="sd">    """</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">file_pattern</span> <span class="o">=</span> <span class="n">file_pattern</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="o">=</span> <span class="n">interval</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">stop_timestamp</span> <span class="o">=</span> <span class="n">stop_timestamp</span>
+    <span class="c1"># Captured here, on the machine that constructs the pipeline, and passed</span>
+    <span class="c1"># into the DoFn so worker startup cannot move this threshold later.</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_start_timestamp</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">Timestamp</span><span class="o">.</span><span class="n">now</span><span class="p">()</span> <span class="k">if</span> <span class="n">start_timestamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">start_timestamp</span><span class="p">)</span>
+
+<div class="viewcode-block" id="WatchFilePattern.expand">
+<a class="viewcode-back" href="../../../../apache_beam.ml.inference.utils.html#apache_beam.ml.inference.utils.WatchFilePattern.expand">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">expand</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pcoll</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">beam</span><span class="o">.</span><span class="n">PCollection</span><span class="p">[</span><span class="n">ModelMetadata</span><span class="p">]:</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">pcoll</span>
+        <span class="o">|</span> <span class="s1">'MatchContinuously'</span> <span class="o">&gt;&gt;</span> <span class="n">MatchContinuously</span><span class="p">(</span>
+            <span class="n">file_pattern</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">file_pattern</span><span class="p">,</span>
+            <span class="n">interval</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">interval</span><span class="p">,</span>
+            <span class="n">stop_timestamp</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">stop_timestamp</span><span class="p">,</span>
+            <span class="n">empty_match_treatment</span><span class="o">=</span><span class="n">EmptyMatchTreatment</span><span class="o">.</span><span class="n">DISALLOW</span><span class="p">)</span>
+        <span class="o">|</span> <span class="s1">'SelectLatestModel'</span> <span class="o">&gt;&gt;</span> <span class="n">_SelectLatestModel</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_start_timestamp</span><span class="p">))</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright %Y, Apache Beam.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

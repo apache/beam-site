@@ -1,0 +1,700 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>apache_beam.cli.main &mdash; Apache Beam 2.79.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=409b9679"></script>
+      <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Apache Beam
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.cli.html">apache_beam.cli package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.coders.html">apache_beam.coders package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.dataframe.html">apache_beam.dataframe package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.io.html">apache_beam.io package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.metrics.html">apache_beam.metrics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.ml.html">apache_beam.ml package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.options.html">apache_beam.options package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.portability.html">apache_beam.portability package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.runners.html">apache_beam.runners package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.testing.html">apache_beam.testing package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.transforms.html">apache_beam.transforms package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.typehints.html">apache_beam.typehints package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.utils.html">apache_beam.utils package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.yaml.html">apache_beam.yaml package</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.error.html">apache_beam.error module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.pipeline.html">apache_beam.pipeline module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../apache_beam.pvalue.html">apache_beam.pvalue module</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Apache Beam</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">apache_beam.cli.main</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for apache_beam.cli.main</h1><div class="highlight"><pre>
+<span></span><span class="c1">#</span>
+<span class="c1"># Licensed to the Apache Software Foundation (ASF) under one or more</span>
+<span class="c1"># contributor license agreements.  See the NOTICE file distributed with</span>
+<span class="c1"># this work for additional information regarding copyright ownership.</span>
+<span class="c1"># The ASF licenses this file to You under the Apache License, Version 2.0</span>
+<span class="c1"># (the "License"); you may not use this file except in compliance with</span>
+<span class="c1"># the License.  You may obtain a copy of the License at</span>
+<span class="c1">#</span>
+<span class="c1">#    http://www.apache.org/licenses/LICENSE-2.0</span>
+<span class="c1">#</span>
+<span class="c1"># Unless required by applicable law or agreed to in writing, software</span>
+<span class="c1"># distributed under the License is distributed on an "AS IS" BASIS,</span>
+<span class="c1"># WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</span>
+<span class="c1"># See the License for the specific language governing permissions and</span>
+<span class="c1"># limitations under the License.</span>
+<span class="c1">#</span>
+
+<span class="sd">"""Entry point of the experimental `beam` command.</span>
+
+<span class="sd">`beam run FILE` runs a Beam YAML pipeline file the same way as</span>
+<span class="sd">`python -m apache_beam.yaml.main --yaml_pipeline_file=FILE`. It builds the</span>
+<span class="sd">pipeline with that module's own functions, so Beam YAML features (Jinja</span>
+<span class="sd">variables, providers, ...) and runners behave identically, and every flag the</span>
+<span class="sd">command doesn't define is passed through unchanged as a Beam pipeline option.</span>
+
+<span class="sd">`beam pipe --from SOURCE --to SINK` reads files in one format and writes them</span>
+<span class="sd">in another, without writing a pipeline first. It builds a two-step Beam YAML</span>
+<span class="sd">pipeline (see `pipe_spec`) and runs it like `beam run`. `--dry-run` prints</span>
+<span class="sd">that pipeline instead, ready to save, edit and `beam run`.</span>
+
+<span class="sd">`beam sql` launches the interactive Apache Beam SQL shell (`BeamSqlLine`),</span>
+<span class="sd">caching shaded JARs in `~/.beam/cache/` compatibly with `scripts/beam-sql.sh`.</span>
+
+<span class="sd">On top of that, the CLI gives command-line users and scripts what they rely on:</span>
+<span class="sd">errors without tracebacks unless `--verbose` is given, documented exit codes,</span>
+<span class="sd">Ctrl-C cancelling the pipeline, and a last line naming the runner that ran it.</span>
+<span class="sd">"""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">apache_beam</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">beam</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">pipe_spec</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.cli</span><span class="w"> </span><span class="kn">import</span> <span class="n">sql</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.filesystem</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeamIOError</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.io.filesystems</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileSystems</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.options.pipeline_options</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardOptions</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.runners.runner</span><span class="w"> </span><span class="kn">import</span> <span class="n">PipelineState</span>
+
+<span class="c1"># Exit codes, also listed in `--help`. Usage errors use 2, the code argparse</span>
+<span class="c1"># itself exits with.</span>
+<span class="n">EXIT_OK</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">EXIT_PIPELINE_FAILED</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="n">EXIT_USAGE</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">EXIT_MISSING_PACKAGE</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">EXIT_INTERRUPTED</span> <span class="o">=</span> <span class="mi">130</span>  <span class="c1"># 128 + SIGINT, the shell convention for Ctrl-C.</span>
+
+<span class="n">_EXIT_CODES</span> <span class="o">=</span> <span class="s2">"""</span>
+<span class="s2">exit codes:</span>
+<span class="s2">  0    the pipeline finished (or --dry-run checked it, or --no_wait_until_finish submitted it)</span>
+<span class="s2">  1    the pipeline failed</span>
+<span class="s2">  2    usage error, or the pipeline could not be built</span>
+<span class="s2">  4    a required package is missing</span>
+<span class="s2">  130  interrupted (Ctrl-C)</span>
+<span class="s2">"""</span>
+
+<span class="n">_RUN_EPILOG</span> <span class="o">=</span> <span class="s2">"""</span><span class="se">\</span>
+<span class="s2">examples:</span>
+<span class="s2">  beam run pipeline.yaml</span>
+<span class="s2">  beam run pipeline.yaml --runner=dataflow --project=my-project </span><span class="se">\\</span>
+<span class="s2">      --region=us-central1 --temp_location=gs://my-bucket/tmp</span>
+
+<span class="s2">Every other --flag is passed to the pipeline as a Beam pipeline option.</span>
+<span class="s2">Write them after FILE, as --flag=value.</span>
+<span class="s2">"""</span> <span class="o">+</span> <span class="n">_EXIT_CODES</span>
+
+<span class="n">_PIPE_EPILOG</span> <span class="o">=</span> <span class="s2">"""</span><span class="se">\</span>
+<span class="s2">examples:</span>
+<span class="s2">  beam pipe --from users.csv --to out/users.parquet</span>
+<span class="s2">  beam pipe --from 'data/*.parquet' --to out/data --to-format json</span>
+<span class="s2">  beam pipe --from users.csv --to out/users.parquet --dry-run &gt; pipeline.yaml</span>
+
+<span class="s2">Formats: csv, json, parquet, avro (from the file extension unless overridden).</span>
+<span class="s2">Paths can be local or on any Beam filesystem (gs://, s3://, ...). The</span>
+<span class="s2">output path is a prefix: Beam writes sharded files that start with it, and</span>
+<span class="s2">existing output is never overwritten.</span>
+<span class="s2">Every other --flag is passed to the pipeline as a Beam pipeline option.</span>
+<span class="s2">"""</span> <span class="o">+</span> <span class="n">_EXIT_CODES</span>
+
+<span class="n">_SQL_EPILOG</span> <span class="o">=</span> <span class="s2">"""</span><span class="se">\</span>
+<span class="s2">examples:</span>
+<span class="s2">  # Open an interactive Beam SQL shell (0: BeamSQL&gt;)</span>
+<span class="s2">  beam sql</span>
+<span class="s2">  beam sql --io kafka --io iceberg</span>
+<span class="s2">  beam sql --runner dataflow --io iceberg</span>
+
+<span class="s2">  # Execute a one-shot query and exit</span>
+<span class="s2">  beam sql -e "SELECT 1 + 1 AS two;"</span>
+
+<span class="s2">  # Read CSV (built-in TYPE text), filter &amp; aggregate, and write Parquet</span>
+<span class="s2">  beam sql --io parquet </span><span class="se">\\</span>
+<span class="s2">      -e "CREATE EXTERNAL TABLE orders (customer VARCHAR, amount INTEGER) TYPE text LOCATION 'orders.csv';" </span><span class="se">\\</span>
+<span class="s2">      -e "CREATE EXTERNAL TABLE totals (customer VARCHAR, total_amount BIGINT) TYPE parquet LOCATION 'totals/';" </span><span class="se">\\</span>
+<span class="s2">      -e "INSERT INTO totals SELECT customer, SUM(amount) FROM orders WHERE amount &gt;= 50 GROUP BY customer;"</span>
+
+<span class="s2">  # Or execute the same statements from a SQL script file</span>
+<span class="s2">  beam sql --io parquet -f query.sql</span>
+
+<span class="s2">Without -e or -f, `beam sql` opens an interactive BeamSqlLine prompt.</span>
+<span class="s2">Built-in table types (`text` for CSV, `avro`, `datagen`, `bigquery`, `pubsub`,</span>
+<span class="s2">`bigtable`) work out of the box; pass `--io` to bundle optional connectors</span>
+<span class="s2">such as `parquet`, `kafka`, `iceberg`, or `delta` (`beam sql --list-ios`).</span>
+<span class="s2">Builds a shaded Beam SQL JAR once with Maven Wrapper and caches it in</span>
+<span class="s2">~/.beam/cache/ (sharing the cache with scripts/beam-sql.sh). Requires Java 11+.</span>
+<span class="s2">Every other argument is passed through to BeamSqlLine.</span>
+<span class="s2">"""</span> <span class="o">+</span> <span class="n">_EXIT_CODES</span>
+
+
+<div class="viewcode-block" id="main">
+<a class="viewcode-back" href="../../../apache_beam.cli.main.html#apache_beam.cli.main.main">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Runs the `beam` command and returns its exit code."""</span>
+  <span class="n">argv</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="n">argv</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">argv</span>
+  <span class="n">args</span><span class="p">,</span> <span class="n">extra_args</span> <span class="o">=</span> <span class="n">_build_parser</span><span class="p">()</span><span class="o">.</span><span class="n">parse_known_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+  <span class="c1"># The same logging setup as `python -m apache_beam.yaml.main`.</span>
+  <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">()</span><span class="o">.</span><span class="n">setLevel</span><span class="p">(</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s1">'run'</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">_run</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">file</span><span class="p">,</span> <span class="n">extra_args</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">verbose</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">command</span> <span class="o">==</span> <span class="s1">'pipe'</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">_pipe</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">extra_args</span><span class="p">,</span> <span class="n">argv</span><span class="p">[</span><span class="n">argv</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="s1">'pipe'</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:])</span>
+    <span class="k">return</span> <span class="n">_sql</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">extra_args</span><span class="p">)</span>
+  <span class="k">except</span> <span class="n">_CliError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">e</span><span class="o">.</span><span class="n">exit_code</span>
+  <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'error: interrupted'</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">EXIT_INTERRUPTED</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_parser</span><span class="p">():</span>
+  <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span>
+      <span class="n">prog</span><span class="o">=</span><span class="s1">'beam'</span><span class="p">,</span>
+      <span class="n">description</span><span class="o">=</span><span class="s1">'Apache Beam command-line tool (experimental).'</span><span class="p">,</span>
+      <span class="n">allow_abbrev</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+  <span class="n">commands</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_subparsers</span><span class="p">(</span>
+      <span class="n">dest</span><span class="o">=</span><span class="s1">'command'</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">metavar</span><span class="o">=</span><span class="s1">'COMMAND'</span><span class="p">)</span>
+  <span class="c1"># allow_abbrev=False on each parser, so that a pipeline option is never</span>
+  <span class="c1"># taken for an abbreviation of one of this command's flags.</span>
+  <span class="n">run</span> <span class="o">=</span> <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+      <span class="s1">'run'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'run a Beam YAML pipeline file'</span><span class="p">,</span>
+      <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+          <span class="s1">'Run a Beam YAML pipeline file, like '</span>
+          <span class="s1">'python -m apache_beam.yaml.main --yaml_pipeline_file=FILE.'</span><span class="p">),</span>
+      <span class="n">epilog</span><span class="o">=</span><span class="n">_RUN_EPILOG</span><span class="p">,</span>
+      <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
+      <span class="n">allow_abbrev</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+  <span class="n">run</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'file'</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'FILE'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'the pipeline file: a local path, or a path on any Beam '</span>
+      <span class="s1">'filesystem such as gs://'</span><span class="p">)</span>
+  <span class="n">run</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--verbose'</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'show tracebacks for errors'</span><span class="p">)</span>
+
+  <span class="n">pipe</span> <span class="o">=</span> <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+      <span class="s1">'pipe'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'read files in one format and write them in another'</span><span class="p">,</span>
+      <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+          <span class="s1">'Read files in one format and write them in another, by building '</span>
+          <span class="s1">'and running a two-step Beam YAML pipeline.'</span><span class="p">),</span>
+      <span class="n">epilog</span><span class="o">=</span><span class="n">_PIPE_EPILOG</span><span class="p">,</span>
+      <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
+      <span class="n">allow_abbrev</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--from'</span><span class="p">,</span>
+      <span class="n">dest</span><span class="o">=</span><span class="s1">'source'</span><span class="p">,</span>
+      <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'SOURCE'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'files to read: a path or glob'</span><span class="p">)</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--to'</span><span class="p">,</span>
+      <span class="n">dest</span><span class="o">=</span><span class="s1">'sink'</span><span class="p">,</span>
+      <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'SINK'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'where to write: a path prefix'</span><span class="p">)</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--format'</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'FMT'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'format of both sides; overridden by --from-format / --to-format'</span><span class="p">)</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--from-format'</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'FMT'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'format of the source (default: from the file extension)'</span><span class="p">)</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--to-format'</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'FMT'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'format of the sink (default: from the file extension)'</span><span class="p">)</span>
+  <span class="c1"># `--dry_run` is accepted and consumed too: Beam has a test-only pipeline</span>
+  <span class="c1"># option of that name, which some runners honor and others ignore. Passed</span>
+  <span class="c1"># through, it could run the pipeline the user asked not to run.</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--dry-run'</span><span class="p">,</span>
+      <span class="s1">'--dry_run'</span><span class="p">,</span>
+      <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'check the pipeline and print it as YAML instead of running it'</span><span class="p">)</span>
+  <span class="n">pipe</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--verbose'</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s1">'show tracebacks for errors'</span><span class="p">)</span>
+
+  <span class="n">sql_parser</span> <span class="o">=</span> <span class="n">commands</span><span class="o">.</span><span class="n">add_parser</span><span class="p">(</span>
+      <span class="s1">'sql'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'run Beam SQL queries or open the interactive SQL shell'</span><span class="p">,</span>
+      <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+          <span class="s1">'Launch the Apache Beam SQL shell (BeamSqlLine) interactively, or '</span>
+          <span class="s1">'execute SQL statements with -e / -f, caching shaded JARs in '</span>
+          <span class="s1">'~/.beam/cache/ compatibly with scripts/beam-sql.sh.'</span><span class="p">),</span>
+      <span class="n">epilog</span><span class="o">=</span><span class="n">_SQL_EPILOG</span><span class="p">,</span>
+      <span class="n">formatter_class</span><span class="o">=</span><span class="n">argparse</span><span class="o">.</span><span class="n">RawDescriptionHelpFormatter</span><span class="p">,</span>
+      <span class="n">allow_abbrev</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--version'</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'VER'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'Beam release version for SQL artifacts (default: installed SDK)'</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--runner'</span><span class="p">,</span>
+      <span class="n">default</span><span class="o">=</span><span class="s1">'direct'</span><span class="p">,</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'RUNNER'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'runner to include: direct (default) or dataflow'</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--io'</span><span class="p">,</span>
+      <span class="n">dest</span><span class="o">=</span><span class="s1">'ios'</span><span class="p">,</span>
+      <span class="n">action</span><span class="o">=</span><span class="s1">'append'</span><span class="p">,</span>
+      <span class="n">default</span><span class="o">=</span><span class="p">[],</span>
+      <span class="n">metavar</span><span class="o">=</span><span class="s1">'CONNECTOR'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'IO connector to include; may be given multiple times'</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--list-versions'</span><span class="p">,</span>
+      <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'list recent Beam versions on Maven Central and exit'</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--list-ios'</span><span class="p">,</span>
+      <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'list available IO connectors on Maven Central and exit'</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--list-runners'</span><span class="p">,</span>
+      <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'list available runners on Maven Central and exit'</span><span class="p">)</span>
+  <span class="n">sql_parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
+      <span class="s1">'--debug'</span><span class="p">,</span>
+      <span class="n">action</span><span class="o">=</span><span class="s1">'store_true'</span><span class="p">,</span>
+      <span class="n">help</span><span class="o">=</span><span class="s1">'print Maven and Java commands as they run'</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">parser</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_CliError</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""An error reported to the user as one message, without a traceback."""</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">,</span> <span class="n">exit_code</span><span class="p">):</span>
+    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">exit_code</span> <span class="o">=</span> <span class="n">exit_code</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sql</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">sqlline_args</span><span class="p">):</span>
+  <span class="k">if</span> <span class="n">sqlline_args</span> <span class="ow">and</span> <span class="n">sqlline_args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'--'</span><span class="p">:</span>
+    <span class="n">sqlline_args</span> <span class="o">=</span> <span class="n">sqlline_args</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">sql</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+        <span class="n">version</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">version</span><span class="p">,</span>
+        <span class="n">runner</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">runner</span><span class="p">,</span>
+        <span class="n">ios</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">ios</span><span class="p">,</span>
+        <span class="n">list_versions</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">list_versions</span><span class="p">,</span>
+        <span class="n">list_ios</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">list_ios</span><span class="p">,</span>
+        <span class="n">list_runners</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">list_runners</span><span class="p">,</span>
+        <span class="n">debug</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">debug</span><span class="p">,</span>
+        <span class="n">sqlline_args</span><span class="o">=</span><span class="n">sqlline_args</span><span class="p">)</span>
+  <span class="k">except</span> <span class="n">sql</span><span class="o">.</span><span class="n">SqlError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">e</span><span class="o">.</span><span class="n">exit_code</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">pipeline_args</span><span class="p">,</span> <span class="n">verbose</span><span class="p">):</span>
+  <span class="c1"># Paths with a scheme (gs://, s3://, ...) are opened by Beam's filesystems</span>
+  <span class="c1"># when the pipeline is built, which reports its own errors for them.</span>
+  <span class="k">if</span> <span class="s1">'://'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">file</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+    <span class="n">hint</span> <span class="o">=</span> <span class="s1">''</span>
+    <span class="k">if</span> <span class="n">pipeline_args</span><span class="p">:</span>
+      <span class="c1"># `beam run --runner dataflow p.yaml` makes argparse take "dataflow"</span>
+      <span class="c1"># for FILE.</span>
+      <span class="n">hint</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">  pipeline options go after FILE, written as --flag=value'</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'no such file: </span><span class="si">{</span><span class="n">file</span><span class="si">!r}{</span><span class="n">hint</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">EXIT_USAGE</span><span class="p">)</span>
+
+  <span class="k">return</span> <span class="n">_run_yaml</span><span class="p">([</span><span class="s1">'--yaml_pipeline_file='</span> <span class="o">+</span> <span class="n">file</span><span class="p">]</span> <span class="o">+</span> <span class="n">pipeline_args</span><span class="p">,</span> <span class="n">verbose</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_pipe</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">pipeline_args</span><span class="p">,</span> <span class="n">pipe_argv</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Runs `beam pipe`; `pipe_argv` is its command line, for --dry-run."""</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">pipe</span> <span class="o">=</span> <span class="n">pipe_spec</span><span class="o">.</span><span class="n">build_pipe_spec</span><span class="p">(</span>
+        <span class="n">args</span><span class="o">.</span><span class="n">source</span><span class="p">,</span>
+        <span class="n">args</span><span class="o">.</span><span class="n">sink</span><span class="p">,</span>
+        <span class="n">args</span><span class="o">.</span><span class="n">from_format</span> <span class="ow">or</span> <span class="n">args</span><span class="o">.</span><span class="n">format</span><span class="p">,</span>
+        <span class="n">args</span><span class="o">.</span><span class="n">to_format</span> <span class="ow">or</span> <span class="n">args</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+  <span class="k">except</span> <span class="n">pipe_spec</span><span class="o">.</span><span class="n">PipeSpecError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">),</span> <span class="n">EXIT_USAGE</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+  <span class="c1"># A dry run makes every check a real run makes, including checking for</span>
+  <span class="c1"># existing output and building the pipeline, so that it predicts whether</span>
+  <span class="c1"># `beam run` on its output will work.</span>
+  <span class="k">return</span> <span class="n">_run_yaml</span><span class="p">(</span>
+      <span class="p">[</span><span class="s1">'--yaml_pipeline='</span> <span class="o">+</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_dump</span><span class="p">(</span><span class="n">pipe</span><span class="o">.</span><span class="n">spec</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span> <span class="o">+</span>
+      <span class="n">pipeline_args</span><span class="p">,</span>
+      <span class="n">args</span><span class="o">.</span><span class="n">verbose</span><span class="p">,</span>
+      <span class="n">local_paths</span><span class="o">=</span><span class="p">[</span><span class="n">args</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">sink</span><span class="p">],</span>
+      <span class="n">dry_run_yaml</span><span class="o">=</span><span class="n">pipe_spec</span><span class="o">.</span><span class="n">to_yaml</span><span class="p">(</span><span class="n">pipe</span><span class="o">.</span><span class="n">spec</span><span class="p">,</span> <span class="n">pipe_argv</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">dry_run</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+      <span class="n">output_prefix</span><span class="o">=</span><span class="n">pipe</span><span class="o">.</span><span class="n">output_prefix</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_run_yaml</span><span class="p">(</span>
+    <span class="n">yaml_main_argv</span><span class="p">,</span>
+    <span class="n">verbose</span><span class="p">,</span>
+    <span class="n">local_paths</span><span class="o">=</span><span class="p">(),</span>
+    <span class="n">dry_run_yaml</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">output_prefix</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+  <span class="c1"># Beam YAML is imported here, not at the top of the module, because it needs</span>
+  <span class="c1"># the [yaml] extra; a missing extra is then reported with exit code 4 and a</span>
+  <span class="c1"># hint instead of a traceback.</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">apache_beam.yaml</span><span class="w"> </span><span class="kn">import</span> <span class="n">main</span> <span class="k">as</span> <span class="n">yaml_main</span>
+  <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">_maybe_print_traceback</span><span class="p">(</span><span class="n">verbose</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'a required package is missing: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s2">"  Beam YAML needs the [yaml] extra: pip install 'apache-beam[yaml]'"</span><span class="p">,</span>
+        <span class="n">EXIT_MISSING_PACKAGE</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+  <span class="c1"># Build and run in two steps (yaml_main.run does both in a `with` block) so</span>
+  <span class="c1"># that build errors and pipeline failures get different exit codes, and so</span>
+  <span class="c1"># that `pipe --dry-run` can stop after building. Enter `Pipeline.__enter__`</span>
+  <span class="c1"># across both steps so Java expansion service subprocesses stay cached</span>
+  <span class="c1"># between `constructor(pipeline)` and `pipeline.run()` (when artifacts are</span>
+  <span class="c1"># staged), and `--beam_services` overrides apply to both.</span>
+  <span class="n">pipeline</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">options</span><span class="p">,</span> <span class="n">constructor</span><span class="p">,</span> <span class="n">display_data</span> <span class="o">=</span> <span class="p">(</span>
+          <span class="n">yaml_main</span><span class="o">.</span><span class="n">build_pipeline_components_from_argv</span><span class="p">(</span><span class="n">yaml_main_argv</span><span class="p">))</span>
+      <span class="n">pipeline</span> <span class="o">=</span> <span class="n">beam</span><span class="o">.</span><span class="n">Pipeline</span><span class="p">(</span><span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">,</span> <span class="n">display_data</span><span class="o">=</span><span class="n">display_data</span><span class="p">)</span>
+      <span class="n">pipeline</span><span class="o">.</span><span class="fm">__enter__</span><span class="p">()</span>
+      <span class="k">if</span> <span class="n">output_prefix</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Checked after Pipeline(options=...) calls FileSystems.set_options, so</span>
+        <span class="c1"># remote filesystems receive flags like --project, --s3_*, or --hdfs_*.</span>
+        <span class="n">_refuse_existing_output</span><span class="p">(</span><span class="n">output_prefix</span><span class="p">,</span> <span class="n">verbose</span><span class="p">)</span>
+      <span class="n">constructor</span><span class="p">(</span><span class="n">pipeline</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">_CliError</span><span class="p">:</span>
+      <span class="k">raise</span>
+    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="c1"># A transform's extra is missing, for example [gcp] for BigQuery.</span>
+      <span class="n">_maybe_print_traceback</span><span class="p">(</span><span class="n">verbose</span><span class="p">)</span>
+      <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'a required package is missing: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+          <span class="s1">'  install the extra the pipeline needs, for example: '</span>
+          <span class="s2">"pip install 'apache-beam[yaml,gcp]'"</span><span class="p">,</span>
+          <span class="n">EXIT_MISSING_PACKAGE</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-except</span>
+      <span class="n">_maybe_print_traceback</span><span class="p">(</span><span class="n">verbose</span><span class="p">)</span>
+      <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'could not build the pipeline: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">EXIT_USAGE</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+    <span class="k">if</span> <span class="n">local_paths</span><span class="p">:</span>
+      <span class="n">_warn_if_local_paths</span><span class="p">(</span><span class="n">local_paths</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">dry_run_yaml</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="c1"># The YAML goes to stdout and every message to stderr, so that</span>
+      <span class="c1"># `&gt; pipeline.yaml` captures exactly the pipeline.</span>
+      <span class="nb">print</span><span class="p">(</span><span class="n">dry_run_yaml</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span>
+      <span class="nb">print</span><span class="p">(</span>
+          <span class="s1">'Dry run: the pipeline was built and checked but not run. To run '</span>
+          <span class="s1">'it, save the YAML (for example with &gt; pipeline.yaml) and use: '</span>
+          <span class="s1">'beam run pipeline.yaml'</span><span class="p">,</span>
+          <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+      <span class="k">return</span> <span class="n">EXIT_OK</span>
+
+    <span class="n">no_wait</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">view_as</span><span class="p">(</span><span class="n">StandardOptions</span><span class="p">)</span><span class="o">.</span><span class="n">no_wait_until_finish</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">result</span> <span class="o">=</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+      <span class="k">if</span> <span class="ow">not</span> <span class="n">no_wait</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+          <span class="n">state</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">wait_until_finish</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+          <span class="c1"># main() reports the interruption after the pipeline is cancelled.</span>
+          <span class="n">_cancel</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+          <span class="k">raise</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-except</span>
+      <span class="n">_maybe_print_traceback</span><span class="p">(</span><span class="n">verbose</span><span class="p">)</span>
+      <span class="n">more</span> <span class="o">=</span> <span class="s1">''</span> <span class="k">if</span> <span class="n">verbose</span> <span class="k">else</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">  rerun with --verbose for the traceback'</span>
+      <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'pipeline failed: </span><span class="si">{</span><span class="n">_summarize</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}{</span><span class="n">more</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+          <span class="n">EXIT_PIPELINE_FAILED</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+  <span class="k">finally</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">pipeline</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">pipeline</span><span class="p">,</span> <span class="s1">'_extra_context'</span><span class="p">):</span>
+      <span class="n">pipeline</span><span class="o">.</span><span class="n">_extra_context</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="c1"># PortableRunner's atexit handler retains `result` and its</span>
+    <span class="c1"># `_runtime_exception.__traceback__`, which references this frame.</span>
+    <span class="n">pipeline</span> <span class="o">=</span> <span class="kc">None</span>
+
+  <span class="k">if</span> <span class="n">no_wait</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Submitted </span><span class="si">{</span><span class="n">_describe_runner</span><span class="p">(</span><span class="n">options</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">)</span><span class="si">}</span><span class="s1"> '</span>
+        <span class="s1">'(not waiting for completion).'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">EXIT_OK</span>
+
+  <span class="k">if</span> <span class="n">state</span> <span class="o">!=</span> <span class="n">PipelineState</span><span class="o">.</span><span class="n">DONE</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'pipeline finished in state </span><span class="si">{</span><span class="n">state</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">EXIT_PIPELINE_FAILED</span><span class="p">)</span>
+
+  <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Done. Ran </span><span class="si">{</span><span class="n">_describe_runner</span><span class="p">(</span><span class="n">options</span><span class="p">,</span><span class="w"> </span><span class="n">result</span><span class="p">)</span><span class="si">}</span><span class="s1">.'</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">output_prefix</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">written</span> <span class="o">=</span> <span class="n">_matching_files</span><span class="p">(</span>
+        <span class="n">output_prefix</span><span class="p">,</span> <span class="n">verbose</span><span class="p">,</span> <span class="n">error_exit_code</span><span class="o">=</span><span class="n">EXIT_PIPELINE_FAILED</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Wrote </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">written</span><span class="p">)</span><span class="si">}</span><span class="s1"> file</span><span class="si">{</span><span class="s2">""</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">written</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s2">"s"</span><span class="si">}</span><span class="s1">:'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">written</span><span class="p">:</span>
+      <span class="nb">print</span><span class="p">(</span><span class="s1">'  '</span> <span class="o">+</span> <span class="n">path</span><span class="p">)</span>
+  <span class="k">return</span> <span class="n">EXIT_OK</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_refuse_existing_output</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">verbose</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Fails if any file starts with the output prefix: pipe never overwrites."""</span>
+  <span class="n">existing</span> <span class="o">=</span> <span class="n">_matching_files</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">verbose</span><span class="p">,</span> <span class="n">error_exit_code</span><span class="o">=</span><span class="n">EXIT_USAGE</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">existing</span><span class="p">:</span>
+    <span class="n">shown</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'  '</span> <span class="o">+</span> <span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">existing</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span>
+    <span class="n">more</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">  ... and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">existing</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">5</span><span class="si">}</span><span class="s1"> more'</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">existing</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span> <span class="k">else</span> <span class="s1">''</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'output already exists for </span><span class="si">{</span><span class="n">prefix</span><span class="si">!r}</span><span class="s1">; beam pipe never overwrites '</span>
+        <span class="sa">f</span><span class="s1">'data:</span><span class="se">\n</span><span class="si">{</span><span class="n">shown</span><span class="si">}{</span><span class="n">more</span><span class="si">}</span><span class="se">\n</span><span class="s1">'</span>
+        <span class="s1">'  remove these files or choose another --to path'</span><span class="p">,</span>
+        <span class="n">EXIT_USAGE</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_matching_files</span><span class="p">(</span><span class="n">prefix</span><span class="p">,</span> <span class="n">verbose</span><span class="p">,</span> <span class="n">error_exit_code</span><span class="p">):</span>
+  <span class="c1"># LocalFileSystem.match calls os.path.dirname(prefix), which is '' for a</span>
+  <span class="c1"># bare filename in the current directory and causes _list('') to return no</span>
+  <span class="c1"># files. Prepending './' (or '.\' on Windows) gives dirname '.' so files in</span>
+  <span class="c1"># the current directory are found.</span>
+  <span class="n">dot</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="s1">'.'</span> <span class="o">+</span>
+      <span class="n">os</span><span class="o">.</span><span class="n">sep</span> <span class="k">if</span> <span class="s1">'://'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">prefix</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">FileSystems</span><span class="o">.</span><span class="n">match</span><span class="p">([</span><span class="n">dot</span> <span class="o">+</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s1">'*'</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+  <span class="k">except</span> <span class="p">(</span><span class="n">BeamIOError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="n">_maybe_print_traceback</span><span class="p">(</span><span class="n">verbose</span><span class="p">)</span>
+    <span class="n">cause</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">exception_details</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">BeamIOError</span><span class="p">)</span> <span class="ow">and</span> <span class="n">e</span><span class="o">.</span><span class="n">exception_details</span> <span class="k">else</span> <span class="n">e</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">cause</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">)</span> <span class="ow">or</span>
+        <span class="s1">'dependencies are not installed'</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">cause</span><span class="p">)</span> <span class="ow">or</span>
+        <span class="s1">'Unable to get filesystem from specified path'</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">cause</span><span class="p">)):</span>
+      <span class="c1"># Missing filesystem extra, for example [gcp], [aws], [azure], [hadoop].</span>
+      <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'a required package is missing: </span><span class="si">{</span><span class="n">cause</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span>
+          <span class="n">EXIT_MISSING_PACKAGE</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">raise</span> <span class="n">_CliError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'could not access </span><span class="si">{</span><span class="n">prefix</span><span class="si">!r}</span><span class="s1">: </span><span class="si">{</span><span class="n">cause</span><span class="si">}</span><span class="s1">'</span><span class="p">,</span> <span class="n">error_exit_code</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+  <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+      <span class="n">m</span><span class="o">.</span><span class="n">path</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">dot</span><span class="p">):]</span> <span class="k">if</span> <span class="n">dot</span> <span class="ow">and</span> <span class="n">m</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">dot</span><span class="p">)</span> <span class="k">else</span> <span class="n">m</span><span class="o">.</span><span class="n">path</span>
+      <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">match</span><span class="o">.</span><span class="n">metadata_list</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_runner_name</span><span class="p">(</span><span class="n">runner</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""'DirectRunner', 'direct', None -&gt; 'direct'; 'DataflowRunner' -&gt; ...</span>
+
+<span class="sd">  None means the SDK's default runner, DirectRunner.</span>
+<span class="sd">  """</span>
+  <span class="n">name</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">runner</span> <span class="ow">or</span> <span class="s1">'DirectRunner'</span><span class="p">)</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s1">'.'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+  <span class="k">return</span> <span class="n">name</span><span class="p">[:</span><span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="s1">'runner'</span><span class="p">)]</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s1">'runner'</span><span class="p">)</span> <span class="k">else</span> <span class="n">name</span>
+
+
+<span class="c1"># Runners that execute on this machine, by _runner_name.</span>
+<span class="n">_LOCAL_RUNNERS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span>
+    <span class="p">[</span><span class="s1">'direct'</span><span class="p">,</span> <span class="s1">'switchingdirect'</span><span class="p">,</span> <span class="s1">'bundlebaseddirect'</span><span class="p">,</span> <span class="s1">'prism'</span><span class="p">,</span> <span class="s1">'fnapi'</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_if_local_paths</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Warns when a runner that isn't local would open local files.</span>
+
+<span class="sd">  On a cluster the runner's workers open the files, so a local or relative</span>
+<span class="sd">  path refers to each worker's own disk or container. The job can then</span>
+<span class="sd">  succeed while reading nothing, or write where the user never looks.</span>
+<span class="sd">  """</span>
+  <span class="n">runner</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">view_as</span><span class="p">(</span><span class="n">StandardOptions</span><span class="p">)</span><span class="o">.</span><span class="n">runner</span>
+  <span class="n">local</span> <span class="o">=</span> <span class="p">[</span>
+      <span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span>
+      <span class="k">if</span> <span class="s1">'://'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">path</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'file://'</span><span class="p">)</span>
+  <span class="p">]</span>
+  <span class="k">if</span> <span class="n">local</span> <span class="ow">and</span> <span class="n">_runner_name</span><span class="p">(</span><span class="n">runner</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_LOCAL_RUNNERS</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'warning: </span><span class="si">{</span><span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">local</span><span class="p">)</span><span class="si">}</span><span class="s1">: local paths are opened by the '</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">runner</span><span class="si">}</span><span class="s2"> runner's workers, not by this machine; use storage every "</span>
+        <span class="s1">'worker can reach (for example gs://, s3:// or hdfs://, or a shared '</span>
+        <span class="s1">'mount at the same absolute path)'</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_maybe_print_traceback</span><span class="p">(</span><span class="n">verbose</span><span class="p">):</span>
+  <span class="k">if</span> <span class="n">verbose</span><span class="p">:</span>
+    <span class="n">traceback</span><span class="o">.</span><span class="n">print_exc</span><span class="p">()</span>
+
+
+<span class="n">_PYTHON_TRACEBACK</span> <span class="o">=</span> <span class="s1">'Traceback (most recent call last):'</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_summarize</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">max_lines</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Returns the part of a pipeline error that says what went wrong.</span>
+
+<span class="sd">  Runner errors often embed whole stack traces. Prism and the default runner</span>
+<span class="sd">  put a line of context ("Pipeline job-001 failed in state FAILED: bundle ...</span>
+<span class="sd">  failed:") before the worker's Python traceback, whose last line names the</span>
+<span class="sd">  exception and the failing step; Java runners add `\\tat ...` frames. Stack</span>
+<span class="sd">  frames are indented, so only unindented lines are kept, and for a Python</span>
+<span class="sd">  traceback only the context and the last exception line. `--verbose` still</span>
+<span class="sd">  prints everything.</span>
+<span class="sd">  """</span>
+  <span class="n">message</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+  <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="ne">RuntimeError</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">message</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span>
+      <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">):</span>
+    <span class="c1"># Errors raised directly (for example a ZeroDivisionError from the</span>
+    <span class="c1"># in-process runner) don't name their type in the message.</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s1">'</span>
+  <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
+      <span class="n">line</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+      <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">isspace</span><span class="p">()</span>
+  <span class="p">]</span>
+  <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">_PYTHON_TRACEBACK</span> <span class="ow">in</span> <span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">):</span>
+    <span class="n">context</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">_PYTHON_TRACEBACK</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
+    <span class="n">causes</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span> <span class="k">if</span> <span class="n">_PYTHON_TRACEBACK</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">line</span> <span class="ow">and</span>
+        <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'During handling of the above exception'</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">causes</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">causes</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span> <span class="k">if</span> <span class="n">line</span><span class="p">]</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">lines</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">repr</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+  <span class="n">shown</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">  '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">[:</span><span class="n">max_lines</span><span class="p">])</span>
+  <span class="k">return</span> <span class="n">shown</span> <span class="o">+</span> <span class="p">(</span><span class="s1">'</span><span class="se">\n</span><span class="s1">  ...'</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">max_lines</span> <span class="k">else</span> <span class="s1">''</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cancel</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Cancels the pipeline after Ctrl-C, saying whether that worked.</span>
+
+<span class="sd">  A local runner usually receives the same Ctrl-C and stops by itself, in</span>
+<span class="sd">  which case cancelling fails harmlessly.</span>
+<span class="sd">  """</span>
+  <span class="k">try</span><span class="p">:</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">'Cancelled the pipeline.'</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-except</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s1">'Could not cancel the pipeline (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">). If it is still running, '</span>
+        <span class="s2">"stop it with the runner's tools."</span><span class="p">,</span>
+        <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_describe_runner</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">result</span><span class="p">):</span>
+<span class="w">  </span><span class="sd">"""Says which runner ran the pipeline, for the last line of output.</span>
+
+<span class="sd">  Without --runner (or with --runner=DirectRunner), the Python SDK runs the</span>
+<span class="sd">  pipeline on Prism and falls back to the Python direct runner when Prism</span>
+<span class="sd">  can't run it. The type of the result tells the two apart.</span>
+<span class="sd">  """</span>
+  <span class="n">runner</span> <span class="o">=</span> <span class="n">options</span><span class="o">.</span><span class="n">view_as</span><span class="p">(</span><span class="n">StandardOptions</span><span class="p">)</span><span class="o">.</span><span class="n">runner</span>
+  <span class="k">if</span> <span class="n">_runner_name</span><span class="p">(</span><span class="n">runner</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">'direct'</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s1">'on </span><span class="si">{</span><span class="n">runner</span><span class="si">}</span><span class="s1">'</span>
+  <span class="k">if</span> <span class="s1">'portable_runner'</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="vm">__module__</span><span class="p">:</span>
+    <span class="k">return</span> <span class="s1">'locally on Prism'</span>
+  <span class="k">return</span> <span class="s1">'locally on the Python direct runner'</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
+  <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright %Y, Apache Beam.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
